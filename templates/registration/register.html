@@ -1,0 +1,11 @@
+{% extends "registration/base_card.html" %}
+{% block title %}Register{% endblock %}
+{% block heading %}Create your account{% endblock %}
+{% block card %}
+<p class="muted">Step 1 of 2. You will add your shop details next.</p>
+<form method="post" novalidate>
+  {% include "includes/form_fields.html" %}
+  <button type="submit" class="btn btn-primary w-100">Create account</button>
+</form>
+<div class="links"><span>Already registered? <a href="{% url 'accounts:login' %}">Log in</a></span></div>
+{% endblock %}

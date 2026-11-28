@@ -1,0 +1,53 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>{% block title %}{% endblock %} · Chicken Shop Manager</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'js/app.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+</head>
+{% with own_shop=user.shop view=request.resolver_match.view_name %}
+<body{% if own_shop %} class="has-tabs"{% endif %}>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <a class="app-brand" href="{% url 'shops:dashboard' %}"><span class="badge-icon">{% include "includes/icon.html" with name="shop" only %}</span><span class="app-brand-name">{% if own_shop %}{{ own_shop.name }}{% else %}Chicken Shop Manager{% endif %}</span></a>
+      {% if own_shop %}
+        <nav class="app-tabs" aria-label="Main">
+          <a href="{% url 'shops:dashboard' %}"{% if view == 'shops:dashboard' %} aria-current="page"{% endif %}>
+            <span class="tab-icon">{% include "includes/icon.html" with name="house" only %}</span>Home</a>
+          <a href="{% url 'sales:list' %}"{% if view == 'sales:list' or view == 'sales:detail' or view == 'sales:correct' %} aria-current="page"{% endif %}>
+            <span class="tab-icon">{% include "includes/icon.html" with name="journal-text" only %}</span>Ledger</a>
+          <a href="{% url 'sales:new' %}"{% if view == 'sales:new' %} aria-current="page"{% endif %}>
+            <span class="tab-icon">{% include "includes/icon.html" with name="plus-circle" only %}</span>New sale</a>
+          <a href="{% url 'sales:price' %}"{% if view == 'sales:price' %} aria-current="page"{% endif %}>
+            <span class="tab-icon">{% include "includes/icon.html" with name="tag" only %}</span>Price</a>
+          <a href="{% url 'shops:edit' %}"{% if view == 'shops:edit' %} aria-current="page"{% endif %}>
+            <span class="tab-icon">{% include "includes/icon.html" with name="shop" only %}</span>Shop</a>
+        </nav>
+      {% endif %}
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'accounts:logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="app-logout">{% include "includes/icon.html" with name="box-arrow-right" only %}Log out</button>
+        </form>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="app-main">
+    {% for message in messages %}
+      <div class="flash" role="status" data-flash>
+        {% include "includes/icon.html" with name="check-circle-fill" only %}<span>{{ message }}</span>
+        <button type="button" class="btn-close" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+{% endwith %}
+</html>
