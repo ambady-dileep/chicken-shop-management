@@ -7,6 +7,7 @@
   <title>{% block title %}{% endblock %} · Chicken Shop Manager</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
         integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   <script src="{% static 'js/app.js' %}" defer></script>
   {% block scripts %}{% endblock %}
@@ -20,7 +21,7 @@
         <nav class="app-tabs" aria-label="Main">
           <a href="{% url 'shops:dashboard' %}"{% if view == 'shops:dashboard' %} aria-current="page"{% endif %}>
             <span class="tab-icon">{% include "includes/icon.html" with name="house" only %}</span>Home</a>
-          <a href="{% url 'sales:list' %}"{% if view == 'sales:list' or view == 'sales:detail' or view == 'sales:correct' %} aria-current="page"{% endif %}>
+          <a href="{% url 'sales:list' %}"{% if view == 'sales:list' or view == 'sales:detail' or view == 'sales:correct' or view == 'sales:delete' or view == 'sales:history' %} aria-current="page"{% endif %}>
             <span class="tab-icon">{% include "includes/icon.html" with name="journal-text" only %}</span>Ledger</a>
           <a href="{% url 'sales:new' %}"{% if view == 'sales:new' %} aria-current="page"{% endif %}>
             <span class="tab-icon">{% include "includes/icon.html" with name="plus-circle" only %}</span>New sale</a>
