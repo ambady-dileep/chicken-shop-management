@@ -43,10 +43,28 @@ are printed in the `runserver` terminal.
 python manage.py test                  # everything
 python manage.py test accounts         # authentication and security
 python manage.py test shops            # shop profiles and data isolation
-python manage.py test sales            # totals, daily price, ledger, Excel export, isolation
+python manage.py test sales            # totals, daily price, ledger, Excel export, history, isolation
 python manage.py makemigrations --check
 python manage.py check --deploy        # with DJANGO_DEBUG=False
 ```
+
+## Backups
+
+Each backup is one file holding the whole database. The newest 30 are kept.
+
+```powershell
+# Back up now
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\backup_database.ps1
+
+# Back up every day at 10 PM (run once)
+schtasks /Create /SC DAILY /ST 22:00 /TN "Chicken Shop backup" /TR "powershell -NoProfile -ExecutionPolicy Bypass -File \"D:\Brototype\chicken_shop_management\scripts\backup_database.ps1\""
+
+# Restore a backup (stop runserver first; this replaces the current data)
+& "C:\Program Files\PostgreSQL\17\bin\pg_restore.exe" --clean --if-exists --no-owner -h localhost -U chicken_shop_user -d chicken_shop backups\chicken_shop_YYYY-MM-DD_HHMMSS.dump
+```
+
+Results are logged in `backups\backup.log`. Set `BACKUP_DIR` in `.env` to a
+Google Drive or OneDrive folder so a copy survives if this PC fails.
 
 ## Data isolation rules
 
