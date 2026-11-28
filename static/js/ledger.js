@@ -1,5 +1,12 @@
 "use strict";
 
+// Picking a date shows the sales straight away, so the button is only
+// needed when JavaScript is off.
+document.querySelectorAll("[data-autofilter]").forEach((form) => {
+  form.querySelector("[data-filter-submit]").hidden = true;
+  form.addEventListener("change", () => form.requestSubmit());
+});
+
 // Tapping a ledger row opens the sale in a pop-up with Edit and Delete.
 // Without JavaScript, the date link still opens the sale's own page.
 const dialog = document.querySelector("[data-sale-dialog]");

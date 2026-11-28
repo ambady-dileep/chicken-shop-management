@@ -70,7 +70,6 @@ class SaleListView(LedgerMixin, ListView):
             period=self.period,
             period_summary=self.object_list.summary(),
             today=today,
-            today_summary=Sale.objects.for_shop(self.shop).between(today, today).summary(),
             **kwargs,
         )
 

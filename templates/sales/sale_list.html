@@ -2,31 +2,24 @@
 {% load static %}
 {% block title %}Sales ledger{% endblock %}
 {% block content %}
-<div class="page-head"><h1>Sales ledger</h1></div>
-
-<section class="panel">
-  <h2>Today, {{ today|date:"j M Y" }}</h2>
-  {% include "sales/_summary.html" with summary=today_summary %}
-</section>
-
 {% with month_start=today|date:"Y-m-01" day=today|date:"Y-m-d" first=period.0|date:"Y-m-d" last=period.1|date:"Y-m-d" %}
-<section class="panel">
-  <div class="chips">
-    <a class="chip" href="{% url 'sales:list' %}"{% if filter_form.is_valid and not period %} aria-current="true"{% endif %}>All</a>
-    <a class="chip" href="?from_date={{ day }}"{% if first == day and last == day %} aria-current="true"{% endif %}>Today</a>
-    <a class="chip" href="?from_date={{ month_start }}&amp;to_date={{ day }}"{% if first == month_start and last == day and first != last %} aria-current="true"{% endif %}>This month</a>
-  </div>
-  <form method="get" class="date-filter" novalidate>
+<section class="panel filter-card">
+  <h1>Sales ledger</h1>
+  <nav class="seg" aria-label="Show sales for">
+    <a href="{% url 'sales:list' %}"{% if filter_form.is_valid and not period %} aria-current="true"{% endif %}>All</a>
+    <a href="?from_date={{ day }}"{% if first == day and last == day %} aria-current="true"{% endif %}>Today</a>
+    <a href="?from_date={{ month_start }}&amp;to_date={{ day }}"{% if first == month_start and last == day and first != last %} aria-current="true"{% endif %}>This month</a>
+  </nav>
+  <form method="get" class="date-row" data-autofilter novalidate title="For one day, fill in only one date">
     {% for field in filter_form %}
       <div>
-        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        <label class="small-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
         {{ field }}
         {% if field.errors %}<div class="invalid-feedback d-block" id="{{ field.auto_id }}_error">{{ field.errors.0 }}</div>{% endif %}
       </div>
     {% endfor %}
-    <button type="submit" class="btn btn-plain">{% include "includes/icon.html" with name="calendar3" only %}Show sales</button>
+    <button type="submit" class="btn btn-plain" data-filter-submit>Show sales</button>
   </form>
-  <p class="form-text mt-2 mb-0">For one day, fill in only one date.</p>
 </section>
 
 {% if filter_form.is_valid %}

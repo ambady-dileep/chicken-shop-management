@@ -14,6 +14,7 @@ from shops.models import Shop
 from .test_sales import LIST, ShopTestCase, correct_url, correction, detail_url, make_sale
 
 EXPORT = reverse("sales:export")
+HOME = reverse("shops:dashboard")
 HEADINGS = ("Date", "Time", "Weight (kg)", "Price per kg (₹)", "Total amount (₹)")
 NOW = datetime(2026, 1, 10, 6, 0, tzinfo=UTC)  # 10 Jan 2026, 11:30 AM in Kolkata
 
@@ -79,19 +80,20 @@ class LedgerPageTests(LedgerTestCase):
         self.assertContains(response, f'data-delete-url="{reverse("sales:delete", args=[self.jan_8.pk])}"')
         self.assertContains(response, 'data-total="₹115.00"')
 
-    def test_todays_summary(self):
+    def test_ledger_has_no_today_card(self):
         response = self.client.get(LIST)
+        self.assertNotIn("today_summary", response.context)
+        self.assertNotContains(response, "Today, 10 Jan 2026")
+
+    def test_todays_summary(self):
+        response = self.client.get(HOME)
         self.assertEqual(response.context["today_summary"], summary(2, "1.833", "438.42"))
         self.assertContains(response, "₹438.42")
         self.assertContains(response, "1.833")
 
-    def test_todays_summary_does_not_change_with_the_filter(self):
-        response = self.ledger("2026-01-08")
-        self.assertEqual(response.context["today_summary"], summary(2, "1.833", "438.42"))
-
     def test_todays_summary_is_zero_without_sales(self):
         Sale.objects.for_shop(self.shop).delete()
-        response = self.client.get(LIST)
+        response = self.client.get(HOME)
         self.assertEqual(response.context["today_summary"], summary(0, "0", "0"))
         self.assertContains(response, "₹0.00")
         self.assertContains(response, "0.000")
@@ -100,7 +102,7 @@ class LedgerPageTests(LedgerTestCase):
         data = correction(sold_at="2026-01-10T09:30", weight_kg="1.000", price_per_kg="200.00")
         self.client.post(correct_url(self.jan_10), data)
         self.assertEqual(
-            self.client.get(LIST).context["today_summary"], summary(2, "2.500", "560.00")
+            self.client.get(HOME).context["today_summary"], summary(2, "2.500", "560.00")
         )
 
 
@@ -233,7 +235,6 @@ class LedgerIsolationTests(LedgerTestCase):
         response = self.client.get(LIST, {"shop": self.other_shop.pk})
         self.assertNotIn(self.other_sale, response.context["sales"])
         self.assertNotContains(response, "7.777")
-        self.assertEqual(response.context["today_summary"]["count"], 2)
         self.assertEqual(response.context["period_summary"]["count"], 4)
 
     def test_filter_ignores_other_shops(self):
