@@ -90,5 +90,5 @@ document.querySelectorAll("[data-sale-form]").forEach((form) => {
     if (event.target.closest("button")) event.preventDefault();
   });
 
-  if (window.matchMedia("(pointer: fine)").matches) weightInput.focus();
+  if (window.matchMedia("(pointer: fine)").matches && !phone.matches) weightInput.focus();
 });
