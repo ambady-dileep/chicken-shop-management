@@ -71,6 +71,14 @@ class LedgerPageTests(LedgerTestCase):
     def test_each_sale_links_to_its_page(self):
         self.assertContains(self.client.get(LIST), f'href="{detail_url(self.jan_8)}"')
 
+    def test_rows_open_a_popup_with_edit_and_delete(self):
+        response = self.client.get(LIST)
+        self.assertContains(response, "data-sale-dialog")
+        self.assertContains(response, "js/ledger.js")
+        self.assertContains(response, f'data-edit-url="{correct_url(self.jan_8)}"')
+        self.assertContains(response, f'data-delete-url="{reverse("sales:delete", args=[self.jan_8.pk])}"')
+        self.assertContains(response, 'data-total="₹115.00"')
+
     def test_todays_summary(self):
         response = self.client.get(LIST)
         self.assertEqual(response.context["today_summary"], summary(2, "1.833", "438.42"))
@@ -136,6 +144,7 @@ class LedgerFilterTests(LedgerTestCase):
         response = self.ledger("2026-01-05", "2026-01-05")
         self.assertEqual(len(response.context["sales"]), 25)
         self.assertEqual(response.context["period_summary"], summary(30, "30.000", "3000.00"))
+        self.assertContains(response, "Showing 1–25 of 30")
         self.assertContains(response, "?from_date=2026-01-05&amp;to_date=2026-01-05&amp;page=2")
         second = self.ledger("2026-01-05", "2026-01-05", page=2)
         self.assertEqual(len(second.context["sales"]), 5)

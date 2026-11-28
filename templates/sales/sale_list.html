@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Sales ledger{% endblock %}
 {% block content %}
 <div class="page-head"><h1>Sales ledger</h1></div>
@@ -38,8 +39,8 @@
   {% include "sales/_summary.html" with summary=period_summary %}
 
   {% if sales %}
-    <div class="table-responsive">
-      <table class="table table-sm align-middle ledger">
+    <div class="table-wrap">
+      <table class="ledger-table">
         <thead>
           <tr>
             <th scope="col">Date</th>
@@ -51,20 +52,25 @@
         </thead>
         <tbody>
           {% for sale in sales %}
-            <tr>
-              <td><a href="{% url 'sales:detail' sale.pk %}" title="View or correct">{{ sale.sold_at|date:"j M Y" }}</a></td>
+            <tr data-sale
+                data-date="{{ sale.sold_at|date:'j M Y' }}" data-time="{{ sale.sold_at|date:'g:i A' }}"
+                data-weight="{{ sale.weight_kg }} kg" data-price="₹{{ sale.price_per_kg|inr }}" data-total="₹{{ sale.total_amount|inr }}"
+                data-edit-url="{% url 'sales:correct' sale.pk %}" data-delete-url="{% url 'sales:delete' sale.pk %}">
+              <td><a href="{% url 'sales:detail' sale.pk %}">{{ sale.sold_at|date:"j M Y" }}</a></td>
               <td>{{ sale.sold_at|date:"g:i A" }}</td>
               <td class="text-end">{{ sale.weight_kg }}</td>
               <td class="text-end">{{ sale.price_per_kg|inr }}</td>
-              <td class="text-end fw-semibold">{{ sale.total_amount|inr }}</td>
+              <td class="text-end total-cell">{{ sale.total_amount|inr }}</td>
             </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
-    <p class="form-text mt-2 mb-0">Tap a date to view or correct that sale.</p>
+    <div class="between align-items-center mt-3 pager">
+      <span class="form-text m-0">Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ paginator.count }} · tap a row to edit or delete</span>
+    </div>
     {% if is_paginated %}
-      <nav class="between align-items-center mt-3" aria-label="Sales pages">
+      <nav class="between align-items-center mt-2" aria-label="Sales pages">
         {% if page_obj.has_previous %}<a class="btn btn-plain" href="{% querystring page=page_obj.previous_page_number %}">{% include "includes/icon.html" with name="chevron-left" only %}Newer</a>{% else %}<span></span>{% endif %}
         <span class="form-text m-0">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
         {% if page_obj.has_next %}<a class="btn btn-plain" href="{% querystring page=page_obj.next_page_number %}">Older{% include "includes/icon.html" with name="chevron-right" only %}</a>{% else %}<span></span>{% endif %}
@@ -81,5 +87,32 @@
   <a class="btn btn-plain" href="{% url 'sales:export' %}">{% include "includes/icon.html" with name="file-earmark-excel" only %}Download all sales (Excel)</a>
   <a class="btn btn-quiet" href="{% url 'sales:history' %}">{% include "includes/icon.html" with name="clock-history" only %}Change history</a>
 </div>
+
+<dialog class="sale-dialog" data-sale-dialog aria-labelledby="sale-dialog-title">
+  <div class="dialog-body">
+    <div class="dialog-head">
+      <button type="button" class="icon-btn" data-close aria-label="Back">{% include "includes/icon.html" with name="arrow-left" only %}</button>
+      <h2 id="sale-dialog-title" tabindex="-1" autofocus>Sale</h2>
+      <a class="icon-btn edit" data-edit href="#" aria-label="Edit sale" title="Edit">{% include "includes/icon.html" with name="pencil-square" only %}</a>
+      <button type="button" class="icon-btn danger" data-ask-delete aria-label="Delete sale" title="Delete">{% include "includes/icon.html" with name="trash3" only %}</button>
+    </div>
+    <dl class="rows num">
+      <div><dt>Date</dt><dd data-field="date"></dd></div>
+      <div><dt>Time</dt><dd data-field="time"></dd></div>
+      <div><dt>Weight</dt><dd data-field="weight"></dd></div>
+      <div><dt>Price per kg</dt><dd data-field="price"></dd></div>
+      <div class="total"><dt>Total</dt><dd data-field="total"></dd></div>
+    </dl>
+    <form method="post" class="delete-confirm" data-delete-confirm hidden>
+      {% csrf_token %}
+      <p class="mb-2">Delete this sale? A copy stays in Change history.</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-plain" data-cancel-delete>Cancel</button>
+        <button type="submit" class="btn btn-danger">{% include "includes/icon.html" with name="trash3" only %}Delete</button>
+      </div>
+    </form>
+  </div>
+</dialog>
 {% endwith %}
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/ledger.js' %}" defer></script>{% endblock %}

@@ -225,7 +225,7 @@ class SaleListAndCorrectionTests(ShopTestCase):
     def test_correction_recalculates_the_total(self):
         sale = make_sale(self.shop)
         response = self.client.post(correct_url(sale), correction(total_amount="1.00"))
-        self.assertRedirects(response, detail_url(sale))
+        self.assertRedirects(response, LIST)
         sale.refresh_from_db()
         self.assertEqual(sale.weight_kg, Decimal("2.000"))
         self.assertEqual(sale.price_per_kg, Decimal("250.00"))

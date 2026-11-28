@@ -8,7 +8,7 @@
   {% include "sales/_preview.html" %}
   <div class="stack">
     <button type="submit" class="btn btn-primary">{% include "includes/icon.html" with name="check-lg" only %}Save correction</button>
-    <a class="btn btn-quiet" href="{% url 'sales:detail' sale.pk %}">Cancel</a>
+    <a class="btn btn-quiet" href="{% url 'sales:list' %}">Cancel</a>
   </div>
 </form>
 {% endblock %}

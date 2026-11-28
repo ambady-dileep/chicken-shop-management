@@ -5,7 +5,7 @@
 <section class="panel">
   <p class="form-text mt-0">Every correction and deletion, newest first, with the values the sale had before.</p>
   {% for change in changes %}
-    {% include "sales/_change.html" with show_link=True %}
+    {% include "sales/_change.html" %}
   {% empty %}
     <div class="empty">{% include "includes/icon.html" with name="clock-history" only %}No sales have been corrected or deleted.</div>
   {% endfor %}

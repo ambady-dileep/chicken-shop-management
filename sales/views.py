@@ -110,7 +110,7 @@ class SaleCorrectView(OwnSalesMixin, SuccessMessageMixin, UpdateView):
         return f"Corrected: {self.object}"
 
     def get_success_url(self):
-        return reverse("sales:detail", args=[self.object.pk])
+        return reverse("sales:list")
 
     def form_valid(self, form):
         """Keep a copy of the old values, then save the correction."""
