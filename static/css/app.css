@@ -11,11 +11,19 @@
   --danger-soft: #fef2f2;
   --danger-line: #fecaca;
   --surface: #fff;
-  --line: #e2e8f0;
+  /* One soft colour per area, used only for its small icon */
+  --ledger: #1d4ed8;
+  --ledger-soft: #eff6ff;
+  --history: #6d28d9;
+  --history-soft: #f5f3ff;
+  --info: #334155;
+  --info-soft: #f1f5f9;
+  --shadow: 0 1px 2px rgb(15 23 42 / 0.05);
+  --line: #e5e9f0;
   --input-line: #cbd5e1;
   --muted: #475569;
   --placeholder: #64748b;
-  --bs-body-bg: #f8fafc;
+  --bs-body-bg: #f6f8fa;
   --bs-body-color: #0f172a;
   --bs-form-invalid-color: var(--danger);
   --bs-form-invalid-border-color: var(--danger);
@@ -26,10 +34,11 @@
 
 body { -webkit-tap-highlight-color: transparent; }
 .has-tabs { --page-width: 48rem; }
-a { color: var(--brand); text-underline-offset: 0.15em; }
-a:hover { color: var(--brand-dark); }
+/* No underlines anywhere: links are shown by colour and weight */
+a { color: var(--brand); font-weight: 500; text-decoration: none; }
+a:hover { color: var(--brand-dark); text-decoration: none; }
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-h1 { margin: 0; font-size: 1.375rem; font-weight: 650; }
+h1 { margin: 0; font-size: 1.375rem; font-weight: 700; letter-spacing: -0.015em; }
 h2 { margin: 0; font-size: 0.9375rem; font-weight: 600; }
 .muted { color: var(--muted); }
 .num { font-variant-numeric: tabular-nums; }
@@ -49,6 +58,9 @@ h2 { margin: 0; font-size: 0.9375rem; font-weight: 600; }
   color: var(--brand);
 }
 .badge-icon.accent { background: var(--accent-soft); color: var(--accent); }
+.badge-icon.ledger { background: var(--ledger-soft); color: var(--ledger); }
+.badge-icon.history { background: var(--history-soft); color: var(--history); }
+.badge-icon.info { background: var(--info-soft); color: var(--info); }
 .price-tag {
   display: inline-flex;
   align-items: center;
@@ -63,7 +75,7 @@ h2 { margin: 0; font-size: 0.9375rem; font-weight: 600; }
   text-decoration: none;
   white-space: nowrap;
 }
-a.price-tag:hover { color: var(--accent); text-decoration: underline; }
+a.price-tag:hover { color: var(--accent); }
 
 /* Header */
 .app-header {
@@ -115,10 +127,25 @@ a.price-tag:hover { color: var(--accent); text-decoration: underline; }
 /* Page */
 .app-main { padding-block: 1.25rem 2rem; }
 .page-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.25rem; margin-bottom: 0.75rem; }
-.panel { margin-bottom: 0.75rem; padding: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; }
-.panel.hero { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
-.panel.hero h2 { display: flex; align-items: center; gap: 0.5rem; font-weight: 500; }
+.panel { margin-bottom: 0.75rem; padding: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; box-shadow: var(--shadow); }
+.panel.hero { padding: 1.25rem; background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+.panel.hero h2 { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; font-weight: 500; opacity: 0.9; }
+.hero-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; padding-top: 0.875rem; border-top: 1px solid rgb(255 255 255 / 0.2); }
+.hero-stats strong { display: block; font-size: 1.125rem; overflow-wrap: anywhere; }
+.hero-stats span { font-size: 0.8125rem; opacity: 0.85; }
+.btn-xl { width: 100%; min-height: 3.25rem; margin-bottom: 0.75rem; font-size: 1.0625rem; }
+
+/* Menu rows */
+.menu { padding-block: 0.25rem; }
+.menu-row { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; color: inherit; font-weight: 500; border-top: 1px solid var(--line); }
+.menu-row:first-child { border-top: 0; }
+.menu-row:hover { color: inherit; }
+.menu-row:active { background: var(--info-soft); }
+.menu-label { flex: 1; min-width: 0; }
+.menu-row > .icon { color: var(--placeholder); }
+.menu-value { font-weight: 700; white-space: nowrap; }
 .panel > h2 { margin-bottom: 0.75rem; }
+.panel:has([data-sale-form]) { scroll-margin-top: 0.5rem; }
 .between { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
 .links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; margin-top: 1rem; font-size: 0.875rem; }
 .stack { display: grid; gap: 0.5rem; }
@@ -155,8 +182,8 @@ a.price-tag:hover { color: var(--accent); text-decoration: underline; }
 
 summary { display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 0.9375rem; cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
-summary .icon { transition: transform 0.15s; }
-details[open] summary .icon { transform: rotate(180deg); }
+summary > .icon { color: var(--placeholder); transition: transform 0.15s; }
+details[open] summary > .icon { transform: rotate(180deg); }
 details[open] summary { margin-bottom: 0.75rem; }
 
 /* Summary figures */
@@ -200,6 +227,9 @@ details[open] summary { margin-bottom: 0.75rem; }
 .form-control[aria-invalid="true"] { border-color: var(--bs-form-invalid-border-color); } /* set by Django */
 .form-text { color: var(--muted); font-size: 0.8125rem; }
 .form-text ul { margin-bottom: 0; padding-left: 1.1rem; }
+/* Plain number boxes: no up/down arrows */
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
 .input-group-text { background: var(--surface); border-color: var(--input-line); color: var(--muted); }
 .big-input .form-control { font-size: 1.75rem; font-weight: 650; }
 
@@ -222,10 +252,27 @@ details[open] summary { margin-bottom: 0.75rem; }
 .chip:hover, .chip[aria-current], .chip[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-dark); }
 .chip[aria-current], .chip[aria-pressed="true"] { font-weight: 600; }
 
-.sale-preview { margin-block: 1rem; padding: 1rem; background: var(--brand-soft); border-radius: 0.75rem; }
-.sale-preview .rows > div { padding-block: 0.25rem; border: 0; }
-.sale-preview .rows .total { margin-top: 0.5rem; padding-top: 0.625rem; border-top: 1px solid var(--brand-line); }
-.sale-preview .total dd { color: var(--brand-dark); }
+.sale-preview { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-block: 0.75rem; padding: 0.75rem 1rem; background: var(--brand-soft); border: 1px solid var(--brand-line); border-radius: 0.75rem; }
+.sale-preview .total-label { display: block; font-size: 0.875rem; font-weight: 600; }
+.sale-preview .calc { display: block; color: var(--muted); font-size: 0.8125rem; }
+.sale-preview .total-value { min-width: 0; color: var(--brand-dark); font-size: 1.75rem; line-height: 1.2; overflow-wrap: anywhere; text-align: right; }
+
+/* Weight and price side by side, so the correction form stays short */
+.correct-fields { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.75rem; }
+.correct-fields > * { grid-column: 1 / -1; min-width: 0; }
+.correct-fields > .mb-3 { grid-column: auto; }
+.correct-fields > .mb-3:last-child { grid-column: 1 / -1; margin-bottom: 0 !important; }
+
+/* Phones: while typing, hide the bars so the total and Save button stay visible */
+@media (max-width: 47.99rem) {
+  body:has(.app-main input:focus) .app-tabs { display: none; }
+  body:has(.app-main input:focus) .app-header { position: static; }
+  .has-tabs .app-main.typing-room { padding-bottom: 60vh; }
+}
+@media (max-height: 30rem) and (max-width: 47.99rem) {
+  .big-input .form-control { min-height: 2.75rem; padding-block: 0.25rem; font-size: 1.5rem; }
+  .sale-preview { margin-block: 0.5rem; padding-block: 0.5rem; }
+}
 
 .date-filter { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.75rem, 1fr)); gap: 0.5rem; align-items: start; margin-top: 0.75rem; }
 .date-filter .btn { grid-column: 1 / -1; }
@@ -249,7 +296,7 @@ details[open] summary { margin-bottom: 0.75rem; }
 .ledger tr > :first-child { padding-left: 0; }
 .ledger tr > :last-child { padding-right: 0; }
 .ledger tbody tr:last-child td { border-bottom: 0; }
-.ledger a { display: block; padding-block: 0.625rem; }
+.ledger a { display: block; padding-block: 0.75rem; font-weight: 600; }
 @media (max-width: 35.99rem) {
   .ledger { font-size: 0.8125rem; }
   .ledger thead th { font-size: 0.75rem; }

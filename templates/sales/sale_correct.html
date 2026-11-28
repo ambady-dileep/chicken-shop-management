@@ -3,8 +3,8 @@
 {% block title %}Correct sale{% endblock %}
 {% block heading %}Correct sale{% endblock %}
 {% block card %}
-<form method="post" novalidate>
-  {% include "includes/form_fields.html" %}
+<form method="post" data-sale-form novalidate>
+  <div class="correct-fields" data-scroll-anchor>{% include "includes/form_fields.html" %}</div>
   {% include "sales/_preview.html" %}
   <div class="stack">
     <button type="submit" class="btn btn-primary">{% include "includes/icon.html" with name="check-lg" only %}Save correction</button>

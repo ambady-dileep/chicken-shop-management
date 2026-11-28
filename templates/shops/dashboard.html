@@ -11,21 +11,32 @@
 <section class="panel hero num">
   <h2>{% include "includes/icon.html" with name="graph-up-arrow" only %}Today's sales</h2>
   <p class="big-amount">₹{{ today_summary.total_amount|inr }}</p>
-  <span>{{ today_summary.weight_kg|floatformat:3 }} kg · {{ today_summary.count }} sale{{ today_summary.count|pluralize }}</span>
+  <div class="hero-stats">
+    <div><strong>{{ today_summary.weight_kg|floatformat:3 }} kg</strong><span>Weight sold</span></div>
+    <div><strong>{{ today_summary.count }}</strong><span>Sale{{ today_summary.count|pluralize }}</span></div>
+  </div>
 </section>
 
-<section class="panel between align-items-center num">
-  <span class="with-icon"><span class="badge-icon accent">{% include "includes/icon.html" with name="tag" only %}</span><span><span class="muted">Today's price</span> <strong>₹{{ today_price|inr }}</strong>/kg</span></span>
-  <a href="{% url 'sales:price' %}">Change</a>
-</section>
+<a class="btn btn-primary btn-xl" href="{% url 'sales:new' %}">{% include "includes/icon.html" with name="plus-lg" only %}New sale</a>
 
-<div class="stack mb-3">
-  <a class="btn btn-primary" href="{% url 'sales:new' %}">{% include "includes/icon.html" with name="plus-lg" only %}New sale</a>
-  <a class="btn btn-plain" href="{% url 'sales:list' %}">{% include "includes/icon.html" with name="journal-text" only %}Sales ledger</a>
-</div>
+<nav class="panel menu num" aria-label="Shortcuts">
+  <a class="menu-row" href="{% url 'sales:price' %}">
+    <span class="badge-icon accent">{% include "includes/icon.html" with name="tag" only %}</span>
+    <span class="menu-label">Today's price</span>
+    <span class="menu-value">₹{{ today_price|inr }}/kg</span>{% include "includes/icon.html" with name="chevron-right" only %}
+  </a>
+  <a class="menu-row" href="{% url 'sales:list' %}">
+    <span class="badge-icon ledger">{% include "includes/icon.html" with name="journal-text" only %}</span>
+    <span class="menu-label">Sales ledger</span>{% include "includes/icon.html" with name="chevron-right" only %}
+  </a>
+  <a class="menu-row" href="{% url 'sales:history' %}">
+    <span class="badge-icon history">{% include "includes/icon.html" with name="clock-history" only %}</span>
+    <span class="menu-label">Change history</span>{% include "includes/icon.html" with name="chevron-right" only %}
+  </a>
+</nav>
 
 <details class="panel">
-  <summary>Shop details{% include "includes/icon.html" with name="chevron-down" only %}</summary>
+  <summary><span class="with-icon"><span class="badge-icon info">{% include "includes/icon.html" with name="shop" only %}</span>Shop details</span>{% include "includes/icon.html" with name="chevron-down" only %}</summary>
   <dl class="rows">
     <div><dt>Shop name</dt><dd>{{ shop.name }}</dd></div>
     <div><dt>Owner</dt><dd>{{ shop.owner_name }}</dd></div>

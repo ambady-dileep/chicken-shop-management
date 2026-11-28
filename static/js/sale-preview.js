@@ -60,3 +60,35 @@ document.querySelectorAll("[data-sale-preview]").forEach((preview) => {
   window.addEventListener("pageshow", update);
   update();
 });
+
+// Typing comfort. On phones the keyboard covers half the screen, so bring the
+// whole form to the top. On computers, start with the weight box ready.
+document.querySelectorAll("[data-sale-form]").forEach((form) => {
+  const weightInput = form.querySelector('[name="weight_kg"]');
+  const anchor = form.querySelector("[data-scroll-anchor]") || form;
+  const main = form.closest("main");
+  const phone = window.matchMedia("(max-width: 47.99rem)");
+  // Put the top of the form just under the screen edge; total and Save follow it.
+  const showForm = () => {
+    if (phone.matches && form.contains(document.activeElement)) {
+      const top = window.scrollY + anchor.getBoundingClientRect().top - 12;
+      window.scrollTo({ top, behavior: "instant" }); // Bootstrap makes scrolling smooth by default
+    }
+  };
+
+  form.addEventListener("focusin", (event) => {
+    if (event.target.matches('input[type="number"]') && phone.matches) {
+      main.classList.add("typing-room"); // stays, so nothing jumps when the keyboard closes
+      setTimeout(showForm, 300); // after the keyboard has opened
+    }
+  });
+  window.visualViewport?.addEventListener("resize", showForm);
+
+  // Tapping a weight button or Save must not close the keyboard first,
+  // which would move the page under the finger.
+  form.addEventListener("mousedown", (event) => {
+    if (event.target.closest("button")) event.preventDefault();
+  });
+
+  if (window.matchMedia("(pointer: fine)").matches) weightInput.focus();
+});

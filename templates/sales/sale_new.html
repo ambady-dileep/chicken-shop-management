@@ -4,23 +4,23 @@
 {% block heading %}New sale{% endblock %}
 {% block head_action %}<a class="price-tag num" href="{% url 'sales:price' %}" title="Change today's price">{% include "includes/icon.html" with name="tag" only %}₹{{ form.instance.price_per_kg|inr }} per kg</a>{% endblock %}
 {% block card %}
-<form method="post" novalidate>
+<form method="post" data-sale-form novalidate>
   {% csrf_token %}
   {% for error in form.non_field_errors %}<div class="alert alert-danger" role="alert">{% include "includes/icon.html" with name="exclamation-circle-fill" only %}<span>{{ error }}</span></div>{% endfor %}
   {# Always the current price, even after an error. #}
   <input type="hidden" name="shown_price" value="{{ form.instance.price_per_kg }}">
-  {% with field=form.weight_kg %}
-    <label class="form-label" for="{{ field.id_for_label }}">Weight</label>
-    <div class="input-group big-input">{{ field }}<span class="input-group-text">kg</span></div>
-    {% if field.errors %}<div class="invalid-feedback d-block" id="{{ field.auto_id }}_error">{{ field.errors.0 }}</div>{% endif %}
-  {% endwith %}
-  <div class="chips mt-2" role="group" aria-label="Common weights">
+  <div class="chips mb-3" data-scroll-anchor role="group" aria-label="Common weights">
     <button type="button" class="chip" data-quick-weight value="0.500">0.5</button>
     <button type="button" class="chip" data-quick-weight value="1.000">1</button>
     <button type="button" class="chip" data-quick-weight value="1.500">1.5</button>
     <button type="button" class="chip" data-quick-weight value="2.000">2</button>
     <button type="button" class="chip" data-quick-weight value="3.000">3</button>
   </div>
+  {% with field=form.weight_kg %}
+    <label class="form-label" for="{{ field.id_for_label }}">Weight in kg</label>
+    <div class="input-group big-input">{{ field }}<span class="input-group-text">kg</span></div>
+    {% if field.errors %}<div class="invalid-feedback d-block" id="{{ field.auto_id }}_error">{{ field.errors.0 }}</div>{% endif %}
+  {% endwith %}
   {% include "sales/_preview.html" %}
   <button type="submit" class="btn btn-primary w-100">{% include "includes/icon.html" with name="check-lg" only %}Save sale</button>
 </form>
