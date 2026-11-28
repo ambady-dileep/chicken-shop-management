@@ -1,0 +1,15 @@
+{% extends "registration/base_card.html" %}
+{% load static %}
+{% block title %}Correct sale{% endblock %}
+{% block heading %}Correct sale{% endblock %}
+{% block card %}
+<form method="post" novalidate>
+  {% include "includes/form_fields.html" %}
+  {% include "sales/_preview.html" %}
+  <div class="stack">
+    <button type="submit" class="btn btn-primary">{% include "includes/icon.html" with name="check-lg" only %}Save correction</button>
+    <a class="btn btn-quiet" href="{% url 'sales:detail' sale.pk %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/sale-preview.js' %}" defer></script>{% endblock %}
