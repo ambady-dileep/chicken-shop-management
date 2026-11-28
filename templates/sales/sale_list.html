@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Sales ledger{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Sales ledger</h1></div>
+
+<section class="panel">
+  <h2>Today, {{ today|date:"j M Y" }}</h2>
+  {% include "sales/_summary.html" with summary=today_summary %}
+</section>
+
+{% with month_start=today|date:"Y-m-01" day=today|date:"Y-m-d" first=period.0|date:"Y-m-d" last=period.1|date:"Y-m-d" %}
+<section class="panel">
+  <div class="chips">
+    <a class="chip" href="{% url 'sales:list' %}"{% if filter_form.is_valid and not period %} aria-current="true"{% endif %}>All</a>
+    <a class="chip" href="?from_date={{ day }}"{% if first == day and last == day %} aria-current="true"{% endif %}>Today</a>
+    <a class="chip" href="?from_date={{ month_start }}&amp;to_date={{ day }}"{% if first == month_start and last == day and first != last %} aria-current="true"{% endif %}>This month</a>
+  </div>
+  <form method="get" class="date-filter" novalidate>
+    {% for field in filter_form %}
+      <div>
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}<div class="invalid-feedback d-block" id="{{ field.auto_id }}_error">{{ field.errors.0 }}</div>{% endif %}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-plain">{% include "includes/icon.html" with name="calendar3" only %}Show sales</button>
+  </form>
+  <p class="form-text mt-2 mb-0">For one day, fill in only one date.</p>
+</section>
+
+{% if filter_form.is_valid %}
+<section class="panel">
+  <h2>
+    {% if not period %}All sales
+    {% elif first == last %}{{ period.0|date:"j M Y" }}
+    {% else %}{{ period.0|date:"j M Y" }} to {{ period.1|date:"j M Y" }}{% endif %}
+  </h2>
+  {% include "sales/_summary.html" with summary=period_summary %}
+
+  {% if sales %}
+    <div class="table-responsive">
+      <table class="table table-sm align-middle ledger">
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Time</th>
+            <th scope="col" class="text-end">Weight (kg)</th>
+            <th scope="col" class="text-end">Price per kg (₹)</th>
+            <th scope="col" class="text-end">Total (₹)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for sale in sales %}
+            <tr>
+              <td><a href="{% url 'sales:detail' sale.pk %}" title="View or correct">{{ sale.sold_at|date:"j M Y" }}</a></td>
+              <td>{{ sale.sold_at|date:"g:i A" }}</td>
+              <td class="text-end">{{ sale.weight_kg }}</td>
+              <td class="text-end">{{ sale.price_per_kg }}</td>
+              <td class="text-end fw-semibold">{{ sale.total_amount }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="form-text mt-2 mb-0">Tap a date to view or correct that sale.</p>
+    {% if is_paginated %}
+      <nav class="between align-items-center mt-3" aria-label="Sales pages">
+        {% if page_obj.has_previous %}<a class="btn btn-plain" href="{% querystring page=page_obj.previous_page_number %}">{% include "includes/icon.html" with name="chevron-left" only %}Newer</a>{% else %}<span></span>{% endif %}
+        <span class="form-text m-0">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a class="btn btn-plain" href="{% querystring page=page_obj.next_page_number %}">Older{% include "includes/icon.html" with name="chevron-right" only %}</a>{% else %}<span></span>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty">{% include "includes/icon.html" with name="receipt" only %}No sales recorded {% if period %}for these dates{% else %}yet{% endif %}.</div>
+  {% endif %}
+</section>
+{% endif %}
+
+<div class="stack side-by-side">
+  {% if period %}<a class="btn btn-primary" href="{% url 'sales:export' %}?from_date={{ first }}&amp;to_date={{ last }}">{% include "includes/icon.html" with name="file-earmark-excel" only %}Download these dates (Excel)</a>{% endif %}
+  <a class="btn btn-plain" href="{% url 'sales:export' %}">{% include "includes/icon.html" with name="file-earmark-excel" only %}Download all sales (Excel)</a>
+</div>
+{% endwith %}
+{% endblock %}
