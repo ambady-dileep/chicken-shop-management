@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="page-head"><h1>{% block heading %}{% endblock %}</h1>{% block head_action %}{% endblock %}</div>
-<section class="panel">{% block card %}{% endblock %}</section>
+<section class="panel">
+  {# The page title sits inside the card, with an optional badge on the right #}
+  <div class="card-head"><h1>{% block heading %}{% endblock %}</h1>{% block head_action %}{% endblock %}</div>
+  {% block card %}{% endblock %}
+</section>
 {% block after_card %}{% endblock %}
 {% endblock %}

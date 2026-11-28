@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Change history{% endblock %}
 {% block content %}
-<div class="page-head"><h1>Change history</h1></div>
 <section class="panel">
-  <p class="form-text mt-0">Every correction and deletion, newest first, with the values the sale had before.</p>
+  <div class="card-head"><h1>Change history</h1></div>
+  <p class="form-text mt-0 mb-1">Every correction and deletion, newest first, with the values the sale had before.</p>
   {% for change in changes %}
     {% include "sales/_change.html" %}
   {% empty %}

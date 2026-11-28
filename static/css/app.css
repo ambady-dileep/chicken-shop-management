@@ -132,6 +132,9 @@ a.price-tag:hover { color: var(--accent); }
 
 /* Page */
 .app-main { padding-block: 1.5rem 2.5rem; }
+/* Page titles live inside the first card */
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 2.25rem; margin-bottom: 1rem; }
+.card-head h1 { font-size: 1.125rem; }
 .page-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.25rem; margin-bottom: 1.125rem; }
 .panel { --panel-pad: 1.25rem; margin-bottom: 1rem; padding: var(--panel-pad); background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; box-shadow: var(--shadow); }
 .panel.hero { padding: 1.375rem 1.25rem; background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
@@ -291,7 +294,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 }
 
 /* Ledger filters: one compact card */
-.filter-card h1 { margin-bottom: 0.875rem; font-size: 1.125rem; }
 .seg { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; gap: 0.25rem; padding: 0.25rem; background: var(--info-soft); border-radius: 0.75rem; }
 .seg a { display: flex; align-items: center; justify-content: center; min-height: 2.25rem; border-radius: 0.5625rem; color: var(--muted); font-size: 0.8125rem; font-weight: 500; }
 .seg a:hover { color: var(--bs-body-color); }

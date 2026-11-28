@@ -4,7 +4,7 @@
 {% block content %}
 {% with month_start=today|date:"Y-m-01" day=today|date:"Y-m-d" first=period.0|date:"Y-m-d" last=period.1|date:"Y-m-d" %}
 <section class="panel filter-card">
-  <h1>Sales ledger</h1>
+  <div class="card-head"><h1>Sales ledger</h1></div>
   <nav class="seg" aria-label="Show sales for">
     <a href="{% url 'sales:list' %}"{% if filter_form.is_valid and not period %} aria-current="true"{% endif %}>All</a>
     <a href="?from_date={{ day }}"{% if first == day and last == day %} aria-current="true"{% endif %}>Today</a>
