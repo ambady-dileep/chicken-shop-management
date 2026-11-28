@@ -8,13 +8,29 @@ from openpyxl.styles import Alignment, Font
 
 XLSX_CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
+# Indian grouping in Excel: 1,25,430.00 and 1,23,45,678.00. Excel formats allow only
+# two size rules, so this one is right up to ₹99,99,99,999.99 (just under 100 crore).
+INR_FORMAT = r"[>=10000000]##\,##\,##\,##0.00;[>=100000]##\,##\,##0.00;##,##0.00"
+INR_FORMAT_LIMIT = 10**9
+
+
+def inr_number_format(value):
+    """The Excel format for an amount. Huge amounts get one sized to their digits."""
+    if value is None or abs(value) < INR_FORMAT_LIMIT:
+        return INR_FORMAT
+    digits = len(str(int(abs(value))))
+    groups = ["##0"]
+    for _ in range((digits - 3 + 1) // 2):
+        groups.insert(0, "##")
+    return "\\,".join(groups) + ".00"
+
 # (heading, Excel number format, column width)
 COLUMNS = (
     ("Date", "dd-mm-yyyy", 13),
     ("Time", "h:mm AM/PM", 11),
     ("Weight (kg)", "0.000", 14),
-    ("Price per kg (₹)", "0.00", 17),
-    ("Total amount (₹)", "0.00", 18),
+    ("Price per kg (₹)", INR_FORMAT, 17),
+    ("Total amount (₹)", INR_FORMAT, 18),
 )
 
 
@@ -36,6 +52,8 @@ def build_ledger_workbook(sales):
             cell = WriteOnlyCell(sheet, value=value)
             if isinstance(value, str):
                 cell.alignment = Alignment(horizontal="left")
+            elif number_format == INR_FORMAT:
+                cell.number_format = inr_number_format(value)
             else:
                 cell.number_format = number_format
             if bold:

@@ -7,6 +7,7 @@ from django.contrib.auth import get_user_model
 from django.urls import reverse
 from openpyxl import load_workbook
 
+from sales.exports import INR_FORMAT
 from sales.models import Sale
 from shops.models import Shop
 
@@ -180,7 +181,7 @@ class ExportTests(LedgerTestCase):
         self.assertEqual([cell.data_type for cell in sheet[2]], ["d", "d", "n", "n", "n"])
         self.assertEqual(
             [cell.number_format for cell in sheet[2]],
-            ["dd-mm-yyyy", "h:mm AM/PM", "0.000", "0.00", "0.00"],
+            ["dd-mm-yyyy", "h:mm AM/PM", "0.000", INR_FORMAT, INR_FORMAT],
         )
 
     def test_selected_period_is_exported(self):

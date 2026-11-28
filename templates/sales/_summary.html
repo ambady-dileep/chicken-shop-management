@@ -1,5 +1,5 @@
 <dl class="stats num">
   <div><dt>Kilograms</dt><dd>{{ summary.weight_kg|floatformat:3 }}</dd></div>
   <div><dt>Sales</dt><dd>{{ summary.count }}</dd></div>
-  <div><dt>Amount</dt><dd>₹{{ summary.total_amount|floatformat:2 }}</dd></div>
+  <div><dt>Amount</dt><dd>₹{{ summary.total_amount|inr }}</dd></div>
 </dl>

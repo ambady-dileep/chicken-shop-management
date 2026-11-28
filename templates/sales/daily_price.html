@@ -1,14 +1,14 @@
 {% extends "registration/base_card.html" %}
 {% block title %}Daily price{% endblock %}
 {% block heading %}Daily price{% endblock %}
-{% block head_action %}<span class="price-tag num">{% include "includes/icon.html" with name="tag" only %}Today ₹{{ today_price }}</span>{% endblock %}
+{% block head_action %}<span class="price-tag num">{% include "includes/icon.html" with name="tag" only %}Today ₹{{ today_price|inr }}</span>{% endblock %}
 {% block card %}
 <form method="post" novalidate>
   {% include "includes/form_fields.html" %}
   <button type="submit" class="btn btn-primary w-100">{% include "includes/icon.html" with name="check-lg" only %}Save price</button>
 </form>
 <p class="form-text mt-3 mb-0">
-  Saved sales keep their price. A day with no price set uses your default, ₹{{ shop.default_price_per_kg }}.
+  Saved sales keep their price. A day with no price set uses your default, ₹{{ shop.default_price_per_kg|inr }}.
 </p>
 {% endblock %}
 {% block after_card %}
@@ -16,7 +16,7 @@
   <section class="panel">
     <h2>Prices you have set</h2>
     <dl class="rows num">
-      {% for price in recent_prices %}<div><dt>{{ price.date|date:"j M Y" }}</dt><dd>₹{{ price.price_per_kg }}</dd></div>{% endfor %}
+      {% for price in recent_prices %}<div><dt>{{ price.date|date:"j M Y" }}</dt><dd>₹{{ price.price_per_kg|inr }}</dd></div>{% endfor %}
     </dl>
   </section>
 {% endif %}

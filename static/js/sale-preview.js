@@ -14,6 +14,14 @@ function fromUnits(units, decimals) {
   return `${digits.slice(0, -decimals)}.${digits.slice(-decimals)}`;
 }
 
+// Indian grouping: "12543000" -> "1,25,43,000"
+function groupIndian(text) {
+  const [whole, fraction] = text.split(".");
+  const head = whole.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ",");
+  const grouped = head ? `${head},${whole.slice(-3)}` : whole;
+  return fraction === undefined ? grouped : `${grouped}.${fraction}`;
+}
+
 function totalInPaise(grams, paise) {
   return (grams * paise + 500n) / 1000n; // half a paisa rounds up, as on the server
 }
@@ -31,10 +39,10 @@ document.querySelectorAll("[data-sale-preview]").forEach((preview) => {
     const grams = toUnits(weightInput.value, 3);
     const paise = toUnits(priceInput.value, 2);
     show("weight", grams === null ? "—" : fromUnits(grams, 3));
-    show("price", paise === null ? "—" : fromUnits(paise, 2));
+    show("price", paise === null ? "—" : groupIndian(fromUnits(paise, 2)));
     show(
       "total",
-      grams === null || paise === null ? "—" : fromUnits(totalInPaise(grams, paise), 2)
+      grams === null || paise === null ? "—" : groupIndian(fromUnits(totalInPaise(grams, paise), 2))
     );
     quickWeights.forEach((button) => {
       button.setAttribute("aria-pressed", String(toUnits(button.value, 3) === grams));

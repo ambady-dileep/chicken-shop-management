@@ -6,6 +6,7 @@ from django.utils import timezone
 
 from config.forms import BootstrapFormMixin
 
+from .formatting import format_inr
 from .models import DailyPrice, Sale
 
 
@@ -33,7 +34,7 @@ class SaleForm(BootstrapFormMixin, forms.ModelForm):
         price = self.instance.price_per_kg
         if cleaned_data.get("shown_price") != price:
             raise forms.ValidationError(
-                f"The price is now ₹{price} per kg. Check the new total and save again."
+                f"The price is now ₹{format_inr(price)} per kg. Check the new total and save again."
             )
         return cleaned_data
 

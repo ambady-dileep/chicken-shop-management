@@ -2,7 +2,7 @@
 {% load static %}
 {% block title %}New sale{% endblock %}
 {% block heading %}New sale{% endblock %}
-{% block head_action %}<a class="price-tag num" href="{% url 'sales:price' %}" title="Change today's price">{% include "includes/icon.html" with name="tag" only %}₹{{ form.instance.price_per_kg }} per kg</a>{% endblock %}
+{% block head_action %}<a class="price-tag num" href="{% url 'sales:price' %}" title="Change today's price">{% include "includes/icon.html" with name="tag" only %}₹{{ form.instance.price_per_kg|inr }} per kg</a>{% endblock %}
 {% block card %}
 <form method="post" novalidate>
   {% csrf_token %}
