@@ -25,7 +25,7 @@ class SaleForm(BootstrapFormMixin, forms.ModelForm):
         fields = ("weight_kg",)
         widgets = {
             "weight_kg": decimal_input(
-                "0.001", placeholder="1.250", autofocus=True, autocomplete="off"
+                "0.001", placeholder="0.000", autofocus=True, autocomplete="off"
             )
         }
 
