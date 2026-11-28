@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Welcome, {{ shop.owner_name }}</h1>
+    <span class="muted">{% now "l, j F Y" %}</span>
+  </div>
+</div>
+
+<section class="panel hero num">
+  <h2>{% include "includes/icon.html" with name="graph-up-arrow" only %}Today's sales</h2>
+  <p class="big-amount">₹{{ today_summary.total_amount|floatformat:2 }}</p>
+  <span>{{ today_summary.weight_kg|floatformat:3 }} kg · {{ today_summary.count }} sale{{ today_summary.count|pluralize }}</span>
+</section>
+
+<section class="panel between align-items-center num">
+  <span class="with-icon"><span class="badge-icon accent">{% include "includes/icon.html" with name="tag" only %}</span><span><span class="muted">Today's price</span> <strong>₹{{ today_price }}</strong>/kg</span></span>
+  <a href="{% url 'sales:price' %}">Change</a>
+</section>
+
+<div class="stack mb-3">
+  <a class="btn btn-primary" href="{% url 'sales:new' %}">{% include "includes/icon.html" with name="plus-lg" only %}New sale</a>
+  <a class="btn btn-plain" href="{% url 'sales:list' %}">{% include "includes/icon.html" with name="journal-text" only %}Sales ledger</a>
+</div>
+
+<details class="panel">
+  <summary>Shop details{% include "includes/icon.html" with name="chevron-down" only %}</summary>
+  <dl class="rows">
+    <div><dt>Shop name</dt><dd>{{ shop.name }}</dd></div>
+    <div><dt>Owner</dt><dd>{{ shop.owner_name }}</dd></div>
+    <div><dt>Phone</dt><dd>+91 {{ shop.phone_number }}</dd></div>
+    <div><dt>Address</dt><dd>{{ shop.address|linebreaksbr }}</dd></div>
+    <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
+    <div><dt>Default price</dt><dd>₹{{ shop.default_price_per_kg }} per kg</dd></div>
+    <div><dt>Last updated</dt><dd>{{ shop.updated_at|date:"j M Y, g:i A" }}</dd></div>
+  </dl>
+  <div class="links"><a class="with-icon" href="{% url 'shops:edit' %}">{% include "includes/icon.html" with name="pencil-square" only %}Edit shop profile</a></div>
+</details>
+{% endblock %}

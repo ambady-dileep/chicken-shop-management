@@ -1,0 +1,13 @@
+{% extends "registration/base_card.html" %}
+{% block title %}{% if form.instance.pk %}Edit shop profile{% else %}Set up your shop{% endif %}{% endblock %}
+{% block heading %}{% if form.instance.pk %}Edit shop profile{% else %}Set up your shop{% endif %}{% endblock %}
+{% block card %}
+{% if not form.instance.pk %}<p class="muted">Step 2 of 2. You can change these details later.</p>{% endif %}
+<form method="post" novalidate>
+  {% include "includes/form_fields.html" %}
+  <div class="stack">
+    <button type="submit" class="btn btn-primary">{% include "includes/icon.html" with name="check-lg" only %}Save shop</button>
+    {% if form.instance.pk %}<a class="btn btn-quiet" href="{% url 'shops:dashboard' %}">Cancel</a>{% endif %}
+  </div>
+</form>
+{% endblock %}
