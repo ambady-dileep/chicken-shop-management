@@ -1,6 +1,8 @@
 from django.contrib import messages
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db import transaction
+from django.db.models import Count, Sum
+from django.db.models.functions import TruncDate
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
@@ -64,14 +66,37 @@ class SaleListView(LedgerMixin, ListView):
     paginate_by = 25
 
     def get_context_data(self, **kwargs):
-        today = timezone.localdate()
-        return super().get_context_data(
+        context = super().get_context_data(
             filter_form=self.filter_form,
             period=self.period,
             period_summary=self.object_list.summary(),
-            today=today,
+            today=timezone.localdate(),
             **kwargs,
         )
+        context["day_groups"] = self.group_by_day(context["sales"])
+        return context
+
+    def group_by_day(self, page):
+        """The page's sales under one heading per Kolkata day.
+
+        Day totals come from the database, so a day split across two pages
+        still shows its full count and amount on both.
+        """
+        groups = {}
+        for sale in page:
+            groups.setdefault(timezone.localdate(sale.sold_at), []).append(sale)
+        totals = {
+            row["day"]: row
+            for row in self.object_list.order_by()
+            .annotate(day=TruncDate("sold_at", tzinfo=timezone.get_current_timezone()))
+            .filter(day__in=groups)
+            .values("day")
+            .annotate(count=Count("pk"), total=Sum("total_amount"))
+        }
+        return [
+            {"day": day, "sales": sales, "count": totals[day]["count"], "total": totals[day]["total"]}
+            for day, sales in groups.items()
+        ]
 
 
 class SaleExportView(LedgerMixin, View):

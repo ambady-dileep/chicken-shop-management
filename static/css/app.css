@@ -311,28 +311,28 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .tag-corrected { background: var(--accent-soft); color: var(--accent); }
 .tag-deleted { background: var(--danger-soft); color: var(--danger); }
 
-/* Ledger: a spreadsheet-style grid */
-.table-wrap { margin-top: 1.25rem; overflow-x: auto; border: 1px solid var(--grid); border-radius: 0.625rem; }
+/* Ledger: a grid grouped by day, one line per sale */
+.table-wrap { margin-top: 1.25rem; overflow-x: auto; border: 1px solid var(--grid); border-radius: 0.75rem; }
 .ledger-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
-.ledger-table th, .ledger-table td { padding: 0.625rem 0.75rem; border: 1px solid var(--grid); white-space: nowrap; }
-.ledger-table tr > :first-child { border-left: 0; }
-.ledger-table tr > :last-child { border-right: 0; }
-.ledger-table thead th { border-top: 0; background: var(--head-bg); color: var(--muted); font-size: 0.75rem; font-weight: 600; vertical-align: bottom; white-space: normal; }
-.ledger-table tbody tr:last-child td { border-bottom: 0; }
-.ledger-table tbody tr:nth-child(even) { background: var(--row-alt); }
-.ledger-table tbody tr { cursor: pointer; }
-.ledger-table tbody tr:hover { background: var(--brand-soft); }
-.ledger-table a { color: inherit; font-weight: 600; }
+.ledger-table th, .ledger-table td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+.ledger-table td + td, .ledger-table thead th + th { border-left: 1px solid var(--grid); }
+.ledger-table thead th { background: var(--head-bg); color: var(--muted); font-size: 0.75rem; font-weight: 600; }
+.ledger-table .day-row th { padding-block: 0.625rem; background: var(--row-alt); font-size: 0.8125rem; font-weight: 600; }
+.day-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.day-sum { color: var(--muted); font-size: 0.75rem; font-weight: 500; }
+.ledger-table tbody:last-child tr:last-child td { border-bottom: 0; }
+.ledger-table tr[data-sale] { cursor: pointer; }
+.ledger-table tr[data-sale]:hover { background: var(--brand-soft); }
+.ledger-table a { color: inherit; font-weight: 500; }
 .ledger-table .total-cell { font-weight: 700; }
 @media (max-width: 35.99rem) {
-  /* Edge to edge inside the card, like a spreadsheet on a phone */
+  /* Edge to edge inside the card on phones */
   .table-wrap { margin-inline: calc(var(--panel-pad) * -1); border-inline: 0; border-radius: 0; }
-  .ledger-table { font-size: 0.75rem; }
-  .ledger-table th, .ledger-table td { padding: 0.5rem 0.375rem; }
+  .ledger-table { font-size: 0.8125rem; }
+  .ledger-table th, .ledger-table td { padding: 0.6875rem 0.5rem; }
   .ledger-table tr > :first-child { padding-left: var(--panel-pad); }
   .ledger-table tr > :last-child { padding-right: var(--panel-pad); }
   .ledger-table thead th { font-size: 0.6875rem; }
-  .ledger-table td:first-child { min-width: 3.25rem; white-space: normal; }
 }
 @media (max-width: 22.49rem) {
   .panel { --panel-pad: 1rem; }

@@ -36,27 +36,35 @@
       <table class="ledger-table">
         <thead>
           <tr>
-            <th scope="col">Date</th>
             <th scope="col">Time</th>
             <th scope="col" class="text-end">Weight (kg)</th>
-            <th scope="col" class="text-end">Price per kg (₹)</th>
+            <th scope="col" class="text-end">Price/kg (₹)</th>
             <th scope="col" class="text-end">Total (₹)</th>
           </tr>
         </thead>
-        <tbody>
-          {% for sale in sales %}
-            <tr data-sale
-                data-date="{{ sale.sold_at|date:'j M Y' }}" data-time="{{ sale.sold_at|date:'g:i A' }}"
-                data-weight="{{ sale.weight_kg }} kg" data-price="₹{{ sale.price_per_kg|inr }}" data-total="₹{{ sale.total_amount|inr }}"
-                data-edit-url="{% url 'sales:correct' sale.pk %}" data-delete-url="{% url 'sales:delete' sale.pk %}">
-              <td><a href="{% url 'sales:detail' sale.pk %}">{{ sale.sold_at|date:"j M Y" }}</a></td>
-              <td>{{ sale.sold_at|date:"g:i A" }}</td>
-              <td class="text-end">{{ sale.weight_kg }}</td>
-              <td class="text-end">{{ sale.price_per_kg|inr }}</td>
-              <td class="text-end total-cell">{{ sale.total_amount|inr }}</td>
+        {% for group in day_groups %}
+          <tbody>
+            <tr class="day-row">
+              <th colspan="4" scope="rowgroup">
+                <div class="day-head">
+                  <span>{{ group.day|date:"j M Y" }}</span>
+                  <span class="day-sum num">{{ group.count }} sale{{ group.count|pluralize }} · ₹{{ group.total|inr }}</span>
+                </div>
+              </th>
             </tr>
-          {% endfor %}
-        </tbody>
+            {% for sale in group.sales %}
+              <tr data-sale
+                  data-date="{{ sale.sold_at|date:'j M Y' }}" data-time="{{ sale.sold_at|date:'g:i A' }}"
+                  data-weight="{{ sale.weight_kg }} kg" data-price="₹{{ sale.price_per_kg|inr }}" data-total="₹{{ sale.total_amount|inr }}"
+                  data-edit-url="{% url 'sales:correct' sale.pk %}" data-delete-url="{% url 'sales:delete' sale.pk %}">
+                <td><a href="{% url 'sales:detail' sale.pk %}">{{ sale.sold_at|date:"g:i A" }}</a></td>
+                <td class="text-end">{{ sale.weight_kg }}</td>
+                <td class="text-end">{{ sale.price_per_kg|inr }}</td>
+                <td class="text-end total-cell">{{ sale.total_amount|inr }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        {% endfor %}
       </table>
     </div>
     <div class="between align-items-center mt-3 pager">

@@ -59,10 +59,34 @@ class LedgerPageTests(LedgerTestCase):
 
     def test_shows_every_column(self):
         response = self.client.get(LIST)
-        for heading in ("Date", "Time", "Weight (kg)", "Price per kg (₹)", "Total (₹)"):
+        for heading in ("Time", "Weight (kg)", "Price/kg (₹)", "Total (₹)"):
             self.assertContains(response, f"{heading}</th>")
         for value in ("10 Jan 2026", "9:30 AM", "0.333", "235.50", "78.42"):
             self.assertContains(response, f">{value}</")
+
+    def test_sales_are_grouped_by_kolkata_day_with_day_totals(self):
+        groups = self.client.get(LIST).context["day_groups"]
+        self.assertEqual(
+            [(g["day"], [s.pk for s in g["sales"]], g["count"], g["total"]) for g in groups],
+            [
+                (date(2026, 1, 10), [self.jan_10.pk, self.jan_10_midnight.pk], 2, Decimal("438.42")),
+                (date(2026, 1, 9), [self.jan_9_last_minute.pk], 1, Decimal("300.00")),
+                (date(2026, 1, 8), [self.jan_8.pk], 1, Decimal("115.00")),
+            ],
+        )
+        self.assertContains(self.client.get(LIST), "2 sales · ₹438.42")
+
+    def test_day_totals_cover_the_whole_day_across_pages(self):
+        for _ in range(30):
+            make_sale(self.shop, "1.000", "100.00", sold_at=utc(5, 6))
+        for page in (1, 2):
+            with self.subTest(page=page):
+                groups = self.ledger("2026-01-05", page=page).context["day_groups"]
+                self.assertEqual([(g["count"], g["total"]) for g in groups], [(30, Decimal("3000.00"))])
+
+    def test_day_totals_ignore_other_shops(self):
+        groups = self.client.get(LIST).context["day_groups"]
+        self.assertEqual(groups[0]["count"], 2)  # the other shop also sold on 10 Jan
 
     def test_times_are_in_kolkata(self):
         response = self.client.get(LIST)
