@@ -55,8 +55,8 @@
               <td><a href="{% url 'sales:detail' sale.pk %}" title="View or correct">{{ sale.sold_at|date:"j M Y" }}</a></td>
               <td>{{ sale.sold_at|date:"g:i A" }}</td>
               <td class="text-end">{{ sale.weight_kg }}</td>
-              <td class="text-end">{{ sale.price_per_kg }}</td>
-              <td class="text-end fw-semibold">{{ sale.total_amount }}</td>
+              <td class="text-end">{{ sale.price_per_kg|inr }}</td>
+              <td class="text-end fw-semibold">{{ sale.total_amount|inr }}</td>
             </tr>
           {% endfor %}
         </tbody>
@@ -79,6 +79,7 @@
 <div class="stack side-by-side">
   {% if period %}<a class="btn btn-primary" href="{% url 'sales:export' %}?from_date={{ first }}&amp;to_date={{ last }}">{% include "includes/icon.html" with name="file-earmark-excel" only %}Download these dates (Excel)</a>{% endif %}
   <a class="btn btn-plain" href="{% url 'sales:export' %}">{% include "includes/icon.html" with name="file-earmark-excel" only %}Download all sales (Excel)</a>
+  <a class="btn btn-quiet" href="{% url 'sales:history' %}">{% include "includes/icon.html" with name="clock-history" only %}Change history</a>
 </div>
 {% endwith %}
 {% endblock %}

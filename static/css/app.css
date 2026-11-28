@@ -7,6 +7,7 @@
   --accent: #b45309; /* price per kg only */
   --accent-soft: #fffbeb;
   --danger: #b91c1c; /* errors only */
+  --danger-dark: #991b1b;
   --danger-soft: #fef2f2;
   --danger-line: #fecaca;
   --surface: #fff;
@@ -180,6 +181,15 @@ details[open] summary { margin-bottom: 0.75rem; }
   --bs-btn-disabled-border-color: var(--brand);
 }
 .btn-plain { --bs-btn-color: inherit; --bs-btn-bg: var(--surface); --bs-btn-border-color: var(--input-line); --bs-btn-hover-color: var(--brand-dark); --bs-btn-active-color: var(--brand-dark); --bs-btn-hover-bg: var(--brand-soft); --bs-btn-hover-border-color: var(--brand); --bs-btn-active-bg: var(--brand-soft); --bs-btn-active-border-color: var(--brand); }
+.btn-danger {
+  --bs-btn-bg: var(--danger);
+  --bs-btn-border-color: var(--danger);
+  --bs-btn-hover-bg: var(--danger-dark);
+  --bs-btn-hover-border-color: var(--danger-dark);
+  --bs-btn-active-bg: var(--danger-dark);
+  --bs-btn-active-border-color: var(--danger-dark);
+}
+.btn-danger-quiet { --bs-btn-color: var(--danger); --bs-btn-hover-color: var(--danger-dark); --bs-btn-hover-bg: var(--danger-soft); --bs-btn-active-color: var(--danger-dark); --bs-btn-active-bg: var(--danger-soft); --bs-btn-active-border-color: transparent; font-weight: 500; }
 .btn-quiet { --bs-btn-color: var(--muted); --bs-btn-hover-color: var(--brand); --bs-btn-active-border-color: transparent; font-weight: 400; }
 
 .form-label { display: block; margin-bottom: 0.25rem; font-size: 0.875rem; font-weight: 500; }
@@ -224,6 +234,13 @@ details[open] summary { margin-bottom: 0.75rem; }
   .date-filter .btn { grid-column: auto; margin-top: 1.5625rem; }
   .stack.side-by-side { grid-auto-flow: column; justify-content: start; }
 }
+
+/* Change history */
+.change { padding-block: 0.75rem; border-top: 1px solid var(--line); }
+.change:last-child { padding-bottom: 0; }
+.tag { display: inline-block; padding: 0.125rem 0.5rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+.tag-corrected { background: var(--accent-soft); color: var(--accent); }
+.tag-deleted { background: var(--danger-soft); color: var(--danger); }
 
 /* Ledger */
 .ledger { margin: 1rem 0 0; font-variant-numeric: tabular-nums; --bs-table-bg: transparent; }

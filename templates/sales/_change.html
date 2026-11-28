@@ -1,0 +1,11 @@
+<div class="change">
+  <div class="between">
+    <span class="tag tag-{{ change.action }}">{{ change.get_action_display }}</span>
+    <span class="form-text m-0">{{ change.changed_at|date:"j M Y, g:i A" }}</span>
+  </div>
+  <p class="mb-0 mt-1 num">
+    <span class="muted">Before:</span> {{ change.weight_kg }} kg × ₹{{ change.price_per_kg|inr }} = <strong>₹{{ change.total_amount|inr }}</strong>
+    <span class="muted">· sold {{ change.sold_at|date:"j M Y, g:i A" }}</span>
+  </p>
+  {% if show_link and change.sale_id %}<a class="small" href="{% url 'sales:detail' change.sale_id %}">View sale now</a>{% endif %}
+</div>

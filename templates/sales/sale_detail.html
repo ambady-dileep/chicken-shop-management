@@ -6,13 +6,20 @@
   <div><dt>Date</dt><dd>{{ sale.sold_at|date:"j M Y" }}</dd></div>
   <div><dt>Time</dt><dd>{{ sale.sold_at|date:"g:i A" }}</dd></div>
   <div><dt>Weight</dt><dd>{{ sale.weight_kg }} kg</dd></div>
-  <div><dt>Price per kg</dt><dd>₹{{ sale.price_per_kg }}</dd></div>
-  <div class="total"><dt>Total</dt><dd>₹{{ sale.total_amount }}</dd></div>
+  <div><dt>Price per kg</dt><dd>₹{{ sale.price_per_kg|inr }}</dd></div>
+  <div class="total"><dt>Total</dt><dd>₹{{ sale.total_amount|inr }}</dd></div>
 </dl>
 {% endblock %}
 {% block after_card %}
 <div class="stack">
   <a class="btn btn-primary" href="{% url 'sales:correct' sale.pk %}">{% include "includes/icon.html" with name="pencil-square" only %}Correct this sale</a>
+  <a class="btn btn-danger-quiet" href="{% url 'sales:delete' sale.pk %}">{% include "includes/icon.html" with name="trash3" only %}Delete sale</a>
   <a class="btn btn-quiet" href="{% url 'sales:list' %}">{% include "includes/icon.html" with name="arrow-left" only %}Back to ledger</a>
 </div>
+{% if changes %}
+  <section class="panel mt-3">
+    <h2>Earlier versions</h2>
+    {% for change in changes %}{% include "sales/_change.html" %}{% endfor %}
+  </section>
+{% endif %}
 {% endblock %}

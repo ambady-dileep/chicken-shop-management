@@ -1,16 +1,26 @@
 from django.contrib import messages
 from django.contrib.messages.views import SuccessMessageMixin
+from django.db import transaction
 from django.http import FileResponse
-from django.shortcuts import redirect
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
-from django.views.generic import CreateView, DetailView, FormView, ListView, UpdateView, View
+from django.views.generic import (
+    CreateView,
+    DeleteView,
+    DetailView,
+    FormView,
+    ListView,
+    UpdateView,
+    View,
+)
 
 from shops.mixins import ShopRequiredMixin
 
 from .exports import XLSX_CONTENT_TYPE, build_ledger_workbook
+from .formatting import format_inr
 from .forms import DailyPriceForm, LedgerFilterForm, SaleCorrectionForm, SaleForm
-from .models import DailyPrice, Sale
+from .models import DailyPrice, Sale, SaleChange
 
 
 class OwnSalesMixin(ShopRequiredMixin):
@@ -87,6 +97,10 @@ class SaleDetailView(OwnSalesMixin, DetailView):
     template_name = "sales/sale_detail.html"
     context_object_name = "sale"
 
+    def get_context_data(self, **kwargs):
+        changes = SaleChange.objects.for_shop(self.shop).filter(sale=self.object)
+        return super().get_context_data(changes=changes, **kwargs)
+
 
 class SaleCorrectView(OwnSalesMixin, SuccessMessageMixin, UpdateView):
     form_class = SaleCorrectionForm
@@ -97,6 +111,42 @@ class SaleCorrectView(OwnSalesMixin, SuccessMessageMixin, UpdateView):
 
     def get_success_url(self):
         return reverse("sales:detail", args=[self.object.pk])
+
+    def form_valid(self, form):
+        """Keep a copy of the old values, then save the correction."""
+        with transaction.atomic():
+            before = get_object_or_404(self.get_queryset().select_for_update(), pk=self.object.pk)
+            fields = ("sold_at", "weight_kg", "price_per_kg")
+            if all(getattr(before, name) == getattr(self.object, name) for name in fields):
+                messages.info(self.request, "Nothing was changed.")
+                return redirect(self.get_success_url())
+            SaleChange.record(before, SaleChange.Action.CORRECTED)
+            return super().form_valid(form)
+
+
+class SaleDeleteView(OwnSalesMixin, DeleteView):
+    """Asks first (GET), deletes on POST, and keeps a copy in the history."""
+
+    template_name = "sales/sale_delete.html"
+    context_object_name = "sale"
+    success_url = reverse_lazy("sales:list")
+
+    def form_valid(self, form):
+        with transaction.atomic():
+            sale = get_object_or_404(self.get_queryset().select_for_update(), pk=self.object.pk)
+            SaleChange.record(sale, SaleChange.Action.DELETED)
+            sale.delete()
+        messages.success(self.request, f"Deleted: {sale}")
+        return redirect(self.success_url)
+
+
+class SaleHistoryView(ShopRequiredMixin, ListView):
+    template_name = "sales/history.html"
+    context_object_name = "changes"
+    paginate_by = 25
+
+    def get_queryset(self):
+        return SaleChange.objects.for_shop(self.shop)
 
 
 class DailyPriceView(ShopRequiredMixin, FormView):
@@ -120,5 +170,5 @@ class DailyPriceView(ShopRequiredMixin, FormView):
         DailyPrice.objects.update_or_create(
             shop=self.shop, date=date, defaults={"price_per_kg": price}
         )
-        messages.success(self.request, f"Price for {date:%d %b %Y} is ₹{price:.2f} per kg.")
+        messages.success(self.request, f"Price for {date:%d %b %Y} is ₹{format_inr(price)} per kg.")
         return redirect("sales:new" if date == timezone.localdate() else "sales:price")

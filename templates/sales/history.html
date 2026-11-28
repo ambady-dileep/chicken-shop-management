@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Change history{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Change history</h1></div>
+<section class="panel">
+  <p class="form-text mt-0">Every correction and deletion, newest first, with the values the sale had before.</p>
+  {% for change in changes %}
+    {% include "sales/_change.html" with show_link=True %}
+  {% empty %}
+    <div class="empty">{% include "includes/icon.html" with name="clock-history" only %}No sales have been corrected or deleted.</div>
+  {% endfor %}
+  {% if is_paginated %}
+    <nav class="between align-items-center mt-3" aria-label="History pages">
+      {% if page_obj.has_previous %}<a class="btn btn-plain" href="{% querystring page=page_obj.previous_page_number %}">{% include "includes/icon.html" with name="chevron-left" only %}Newer</a>{% else %}<span></span>{% endif %}
+      <span class="form-text m-0">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+      {% if page_obj.has_next %}<a class="btn btn-plain" href="{% querystring page=page_obj.next_page_number %}">Older{% include "includes/icon.html" with name="chevron-right" only %}</a>{% else %}<span></span>{% endif %}
+    </nav>
+  {% endif %}
+</section>
+<a class="btn btn-quiet" href="{% url 'sales:list' %}">{% include "includes/icon.html" with name="arrow-left" only %}Back to ledger</a>
+{% endblock %}
