@@ -2,8 +2,7 @@
 {% block title %}Change history{% endblock %}
 {% block content %}
 <section class="panel">
-  <div class="card-head"><h1>Change history</h1></div>
-  <p class="form-text mt-0 mb-1">Every correction and deletion, newest first, with the values the sale had before.</p>
+  <div class="card-head"><h1>Change history</h1><a class="with-icon" href="{% url 'sales:list' %}">{% include "includes/icon.html" with name="arrow-left" only %}Ledger</a></div>
   {% for change in changes %}
     {% include "sales/_change.html" %}
   {% empty %}
@@ -17,5 +16,4 @@
     </nav>
   {% endif %}
 </section>
-<a class="btn btn-quiet" href="{% url 'sales:list' %}">{% include "includes/icon.html" with name="arrow-left" only %}Back to ledger</a>
 {% endblock %}

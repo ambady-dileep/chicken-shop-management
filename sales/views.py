@@ -167,7 +167,7 @@ class SaleDeleteView(OwnSalesMixin, DeleteView):
 class SaleHistoryView(ShopRequiredMixin, ListView):
     template_name = "sales/history.html"
     context_object_name = "changes"
-    paginate_by = 25
+    paginate_by = 4  # fits one screen
 
     def get_queryset(self):
         return SaleChange.objects.for_shop(self.shop)
@@ -185,7 +185,7 @@ class DailyPriceView(ShopRequiredMixin, FormView):
     def get_context_data(self, **kwargs):
         return super().get_context_data(
             today_price=DailyPrice.objects.price_on(self.shop, timezone.localdate()),
-            recent_prices=DailyPrice.objects.for_shop(self.shop)[:10],
+            recent_prices=DailyPrice.objects.for_shop(self.shop)[:3],
             **kwargs,
         )
 

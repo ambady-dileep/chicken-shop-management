@@ -13,7 +13,8 @@
   {% block scripts %}{% endblock %}
 </head>
 {% with own_shop=user.shop view=request.resolver_match.view_name %}
-<body{% if own_shop %} class="has-tabs"{% endif %}>
+{# Home and the ledger scroll; every other page is sized to the screen. #}
+<body class="{% if own_shop %}has-tabs{% endif %}{% if view != 'shops:dashboard' and view != 'sales:list' %} fit{% endif %}">
   <header class="app-header">
     <div class="app-header-inner">
       <a class="app-brand" href="{% url 'shops:dashboard' %}"><span class="badge-icon">{% include "includes/icon.html" with name="shop" only %}</span><span class="app-brand-name">{% if own_shop %}{{ own_shop.name }}{% else %}Chicken Shop Manager{% endif %}</span></a>

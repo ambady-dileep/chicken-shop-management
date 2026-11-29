@@ -10,8 +10,8 @@
   <div class="auth-form">
     <h1>Create your account</h1>
     <p class="muted">Step 1 of 2. You will add your shop details next.</p>
-    <form method="post" novalidate>
-      {% include "includes/form_fields.html" %}
+    <form method="post" data-live-check novalidate>
+      {% include "includes/form_fields.html" with hide_help=True %}
       <button type="submit" class="btn btn-primary w-100">Create account</button>
     </form>
     <p class="auth-register">Already registered? <a href="{% url 'accounts:login' %}">Log in</a></p>

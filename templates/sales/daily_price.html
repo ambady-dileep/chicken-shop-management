@@ -13,8 +13,8 @@
 {% endblock %}
 {% block after_card %}
 {% if recent_prices %}
-  <section class="panel">
-    <h2>Prices you have set</h2>
+  <section class="panel recent-prices">
+    <h2>Recent prices</h2>
     <dl class="rows num">
       {% for price in recent_prices %}<div><dt>{{ price.date|date:"j M Y" }}</dt><dd>₹{{ price.price_per_kg|inr }}</dd></div>{% endfor %}
     </dl>
