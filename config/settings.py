@@ -77,7 +77,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
             ],
             # {{ amount|inr }} in every template, without {% load %}
-            "builtins": ["sales.templatetags.money"],
+            "builtins": ["sales.templatetags.money", "config.assets"],
         },
     },
 ]

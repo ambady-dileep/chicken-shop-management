@@ -1,14 +1,22 @@
-{% extends "registration/base_card.html" %}
+{% extends "base.html" %}
 {% block title %}Log in{% endblock %}
-{% block heading %}Log in to your shop{% endblock %}
-{% block card %}
-<form method="post" novalidate>
-  {% include "includes/form_fields.html" %}
-  <input type="hidden" name="next" value="{{ next }}">
-  <button type="submit" class="btn btn-primary w-100">Log in</button>
-</form>
-<div class="links">
-  <a href="{% url 'accounts:password_reset' %}">Forgot password?</a>
-  <a href="{% url 'accounts:register' %}">Register a new shop</a>
-</div>
+{% block content %}
+<section class="auth">
+  <div class="auth-art">
+    <img src="{% asset 'img/login.webp' %}" width="900" height="771" fetchpriority="high"
+         alt="A shopkeeper behind a chicken shop counter with a weighing scale and a phone">
+    <p class="auth-tagline">Daily sales, prices and records in one place.</p>
+  </div>
+  <div class="auth-form">
+    <h1>Welcome back</h1>
+    <p class="muted">Log in to your shop</p>
+    <form method="post" novalidate>
+      {% include "includes/form_fields.html" %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="btn btn-primary w-100">Log in</button>
+    </form>
+    <p class="auth-forgot"><a href="{% url 'accounts:password_reset' %}">Forgot password?</a></p>
+    <p class="auth-register">New here? <a href="{% url 'accounts:register' %}">Register your shop</a></p>
+  </div>
+</section>
 {% endblock %}

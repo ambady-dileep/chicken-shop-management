@@ -8,8 +8,8 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
         integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
   <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
-  <link rel="stylesheet" href="{% static 'css/app.css' %}">
-  <script src="{% static 'js/app.js' %}" defer></script>
+  <link rel="stylesheet" href="{% asset 'css/app.css' %}">
+  <script src="{% asset 'js/app.js' %}" defer></script>
   {% block scripts %}{% endblock %}
 </head>
 {% with own_shop=user.shop view=request.resolver_match.view_name %}
@@ -32,10 +32,7 @@
         </nav>
       {% endif %}
       {% if user.is_authenticated %}
-        <form method="post" action="{% url 'accounts:logout' %}" data-confirm-logout>
-          {% csrf_token %}
-          <button type="submit" class="header-icon" aria-label="Log out" title="Log out">{% include "includes/icon.html" with name="box-arrow-right" only %}</button>
-        </form>
+        <button type="button" class="header-icon" popovertarget="logout-confirm" aria-label="Log out" title="Log out" data-confirm-logout>{% include "includes/icon.html" with name="power" only %}</button>
       {% endif %}
     </div>
   </header>
@@ -50,17 +47,19 @@
     {% block content %}{% endblock %}
   </main>
   {% if user.is_authenticated %}
-    <dialog class="sale-dialog confirm-dialog" data-logout-dialog aria-labelledby="logout-title">
-      <div class="dialog-body">
-        <span class="confirm-icon">{% include "includes/icon.html" with name="box-arrow-right" only %}</span>
-        <h2 id="logout-title" tabindex="-1" autofocus>Log out?</h2>
-        <p class="muted">You will need your email and password to log in again.</p>
-        <div class="confirm-actions">
-          <button type="button" class="btn btn-plain" data-close>Cancel</button>
-          <button type="button" class="btn btn-danger" data-confirm>Log out</button>
-        </div>
+    {# A built-in popover: it works without any JavaScript, so log out can never skip it. #}
+    <div class="confirm-pop" id="logout-confirm" popover role="dialog" aria-labelledby="logout-title" data-logout-dialog>
+      <span class="confirm-icon">{% include "includes/icon.html" with name="power" only %}</span>
+      <h2 id="logout-title">Log out?</h2>
+      <p class="muted">You will need your email and password to log in again.</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-plain" popovertarget="logout-confirm" popovertargetaction="hide">Cancel</button>
+        <form method="post" action="{% url 'accounts:logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger w-100">Log out</button>
+        </form>
       </div>
-    </dialog>
+    </div>
   {% endif %}
 </body>
 {% endwith %}

@@ -31,28 +31,9 @@ document.querySelectorAll("[data-flash]").forEach((flash) => {
   setTimeout(close, 6000);
 });
 
-// Log out asks first. Without JavaScript the button logs out straight away.
-const logoutForm = document.querySelector("[data-confirm-logout]");
-const logoutDialog = document.querySelector("[data-logout-dialog]");
-if (logoutForm && logoutDialog?.showModal) {
-  logoutForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-    logoutDialog.showModal();
-  });
-  logoutDialog.addEventListener("click", (event) => {
-    if (event.target === logoutDialog || event.target.closest("[data-close]")) {
-      logoutDialog.close(); // Cancel, or a tap outside
-    } else if (event.target.closest("[data-confirm]")) {
-      event.target.closest("[data-confirm]").disabled = true;
-      logoutForm.submit();
-    }
-  });
-}
-
 // Stop double submits. Re-enable when the page is restored with the Back button.
 document.querySelectorAll('form[method="post"]').forEach((form) => {
-  form.addEventListener("submit", (event) => {
-    if (event.defaultPrevented) return; // e.g. waiting for the log out confirmation
+  form.addEventListener("submit", () => {
     form.querySelectorAll('button[type="submit"]').forEach((button) => {
       button.disabled = true;
     });
