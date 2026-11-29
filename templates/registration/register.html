@@ -1,11 +1,20 @@
-{% extends "registration/base_card.html" %}
+{% extends "base.html" %}
 {% block title %}Register{% endblock %}
-{% block heading %}Create your account{% endblock %}
-{% block card %}
-<p class="muted">Step 1 of 2. You will add your shop details next.</p>
-<form method="post" novalidate>
-  {% include "includes/form_fields.html" %}
-  <button type="submit" class="btn btn-primary w-100">Create account</button>
-</form>
-<div class="links"><span>Already registered? <a href="{% url 'accounts:login' %}">Log in</a></span></div>
+{% block content %}
+<section class="auth">
+  <div class="auth-art">
+    <img src="{% asset 'img/register.webp' %}" width="900" height="834" fetchpriority="high"
+         alt="A shopkeeper holding a phone and giving a thumbs up outside a new chicken shop">
+    <p class="auth-tagline">Set up your shop in two quick steps.</p>
+  </div>
+  <div class="auth-form">
+    <h1>Create your account</h1>
+    <p class="muted">Step 1 of 2. You will add your shop details next.</p>
+    <form method="post" novalidate>
+      {% include "includes/form_fields.html" %}
+      <button type="submit" class="btn btn-primary w-100">Create account</button>
+    </form>
+    <p class="auth-register">Already registered? <a href="{% url 'accounts:login' %}">Log in</a></p>
+  </div>
+</section>
 {% endblock %}

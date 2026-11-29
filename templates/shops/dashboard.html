@@ -9,8 +9,14 @@
 </div>
 
 <section class="panel hero num">
-  <h2>{% include "includes/icon.html" with name="graph-up-arrow" only %}Today's sales</h2>
-  <p class="big-amount">₹{{ today_summary.total_amount|inr }}</p>
+  <div class="hero-top">
+    <div class="hero-text">
+      <h2>{% include "includes/icon.html" with name="graph-up-arrow" only %}Today's sales</h2>
+      <p class="big-amount">₹{{ today_summary.total_amount|inr }}</p>
+    </div>
+    {# Decoration only, so screen readers skip it #}
+    <img class="hero-art" src="{% asset 'img/home.webp' %}" width="480" height="363" decoding="async" alt="">
+  </div>
   <div class="hero-stats">
     <div><strong>{{ today_summary.weight_kg|floatformat:3 }} kg</strong><span>Weight sold</span></div>
     <div><strong>{{ today_summary.count }}</strong><span>Sale{{ today_summary.count|pluralize }}</span></div>
