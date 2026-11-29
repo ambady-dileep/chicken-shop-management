@@ -1,3 +1,4 @@
+import re
 from datetime import UTC, date, datetime, time
 from decimal import Decimal
 from io import BytesIO
@@ -148,6 +149,15 @@ class LedgerFilterTests(LedgerTestCase):
                 response = self.ledger(from_date, to_date)
                 self.assertEqual(list(response.context["sales"]), sales)
                 self.assertEqual(response.context["period_summary"], totals)
+
+    def test_to_calendar_starts_at_the_from_date(self):
+        def to_min(response):
+            tag = re.search(r'<input[^>]*name="to_date"[^>]*>', response.content.decode()).group()
+            return re.search(r'min="([^"]*)"', tag).group(1)
+
+        self.assertEqual(to_min(self.ledger("2026-01-08")), "2026-01-08")
+        self.assertEqual(to_min(self.client.get(LIST)), "2000-01-01")
+        self.assertEqual(to_min(self.ledger("not-a-date")), "2000-01-01")
 
     def test_invalid_dates_show_an_error_and_no_sales(self):
         cases = [

@@ -32,9 +32,9 @@
         </nav>
       {% endif %}
       {% if user.is_authenticated %}
-        <form method="post" action="{% url 'accounts:logout' %}">
+        <form method="post" action="{% url 'accounts:logout' %}" data-confirm-logout>
           {% csrf_token %}
-          <button type="submit" class="app-logout">{% include "includes/icon.html" with name="box-arrow-right" only %}Log out</button>
+          <button type="submit" class="header-icon" aria-label="Log out" title="Log out">{% include "includes/icon.html" with name="box-arrow-right" only %}</button>
         </form>
       {% endif %}
     </div>
@@ -49,6 +49,19 @@
     {% endfor %}
     {% block content %}{% endblock %}
   </main>
+  {% if user.is_authenticated %}
+    <dialog class="sale-dialog confirm-dialog" data-logout-dialog aria-labelledby="logout-title">
+      <div class="dialog-body">
+        <span class="confirm-icon">{% include "includes/icon.html" with name="box-arrow-right" only %}</span>
+        <h2 id="logout-title" tabindex="-1" autofocus>Log out?</h2>
+        <p class="muted">You will need your email and password to log in again.</p>
+        <div class="confirm-actions">
+          <button type="button" class="btn btn-plain" data-close>Cancel</button>
+          <button type="button" class="btn btn-danger" data-confirm>Log out</button>
+        </div>
+      </div>
+    </dialog>
+  {% endif %}
 </body>
 {% endwith %}
 </html>

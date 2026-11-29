@@ -77,7 +77,9 @@ def ledger_date_field(label):
         label=label,
         required=False,
         validators=[MinValueValidator(date(2000, 1, 1)), MaxValueValidator(date(2100, 12, 31))],
-        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+        widget=forms.DateInput(
+            format="%Y-%m-%d", attrs={"type": "date", "min": "2000-01-01", "max": "2100-12-31"}
+        ),
     )
 
 
@@ -86,6 +88,15 @@ class LedgerFilterForm(BootstrapFormMixin, forms.Form):
 
     from_date = ledger_date_field("From")
     to_date = ledger_date_field("To")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # The To calendar starts at the chosen From date (JavaScript keeps it in step).
+        try:
+            first = date.fromisoformat(self.data.get("from_date", ""))
+        except ValueError:
+            return
+        self.fields["to_date"].widget.attrs["min"] = first.isoformat()
 
     def clean(self):
         cleaned_data = super().clean()

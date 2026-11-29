@@ -61,34 +61,48 @@ document.querySelectorAll("[data-sale-preview]").forEach((preview) => {
   update();
 });
 
-// Typing comfort. On phones the keyboard covers half the screen, so bring the
-// whole form to the top. On computers, start with the weight box ready.
+// Tapping a weight button or Save must not close the phone keyboard first,
+// which would move the page under the finger.
 document.querySelectorAll("[data-sale-form]").forEach((form) => {
-  const weightInput = form.querySelector('[name="weight_kg"]');
-  const anchor = form.querySelector("[data-scroll-anchor]") || form;
-  const main = form.closest("main");
-  const phone = window.matchMedia("(max-width: 47.99rem)");
-  // Put the top of the form just under the screen edge; total and Save follow it.
-  const showForm = () => {
-    if (phone.matches && form.contains(document.activeElement)) {
-      const top = window.scrollY + anchor.getBoundingClientRect().top - 12;
-      window.scrollTo({ top, behavior: "instant" }); // Bootstrap makes scrolling smooth by default
-    }
-  };
-
-  form.addEventListener("focusin", (event) => {
-    if (event.target.matches('input[type="number"]') && phone.matches) {
-      main.classList.add("typing-room"); // stays, so nothing jumps when the keyboard closes
-      setTimeout(showForm, 300); // after the keyboard has opened
-    }
-  });
-  window.visualViewport?.addEventListener("resize", showForm);
-
-  // Tapping a weight button or Save must not close the keyboard first,
-  // which would move the page under the finger.
   form.addEventListener("mousedown", (event) => {
     if (event.target.closest("button")) event.preventDefault();
   });
+});
 
-  if (window.matchMedia("(pointer: fine)").matches && !phone.matches) weightInput.focus();
+// New sale on a phone: while the keyboard is open, show a compact page that
+// fits exactly between the top of the screen and the keyboard, with no scrolling.
+document.querySelectorAll("[data-kb-fit]").forEach((form) => {
+  const root = document.documentElement;
+  const phone = window.matchMedia("(max-width: 47.99rem)");
+  const viewport = window.visualViewport;
+
+  const sync = () => {
+    const active = document.activeElement;
+    const typing = phone.matches && form.contains(active) && active.matches("input:not([type=hidden])");
+    root.classList.toggle("kb-open", typing);
+    if (!typing) {
+      root.classList.remove("kb-locked");
+      return;
+    }
+    const height = Math.round(viewport ? viewport.height : window.innerHeight);
+    root.style.setProperty("--vvh", `${height}px`);
+    window.scrollTo(0, 0);
+    // Lock scrolling only when everything really fits, so Save is never cut off.
+    requestAnimationFrame(() => {
+      root.classList.toggle("kb-locked", document.body.scrollHeight <= height + 1);
+      window.scrollTo(0, 0);
+    });
+  };
+
+  form.addEventListener("focusin", sync);
+  form.addEventListener("focusout", () => setTimeout(sync, 50));
+  viewport?.addEventListener("resize", sync);
+  viewport?.addEventListener("scroll", () => {
+    if (root.classList.contains("kb-locked")) window.scrollTo(0, 0);
+  });
+
+  // On computers, start with the weight box ready.
+  if (window.matchMedia("(pointer: fine)").matches && !phone.matches) {
+    form.querySelector('[name="weight_kg"]').focus();
+  }
 });

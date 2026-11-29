@@ -2,9 +2,22 @@
 
 // Picking a date shows the sales straight away, so the button is only
 // needed when JavaScript is off.
+// The To calendar never offers a day before From.
 document.querySelectorAll("[data-autofilter]").forEach((form) => {
+  const from = form.querySelector('[name="from_date"]');
+  const to = form.querySelector('[name="to_date"]');
+  const limitTo = () => {
+    to.min = from.value || "2000-01-01";
+  };
+
   form.querySelector("[data-filter-submit]").hidden = true;
-  form.addEventListener("change", () => form.requestSubmit());
+  form.addEventListener("change", (event) => {
+    // Moving From past To starts a new range instead of showing an error.
+    if (event.target === from && to.value && from.value && to.value < from.value) to.value = "";
+    limitTo();
+    form.requestSubmit();
+  });
+  limitTo();
 });
 
 // Tapping a ledger row opens the sale in a pop-up with Edit and Delete.

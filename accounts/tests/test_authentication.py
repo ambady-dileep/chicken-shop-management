@@ -126,6 +126,14 @@ class LoginLogoutTests(TestCase):
         self.assertRedirects(response, self.url)
         self.assertFalse(is_logged_in(self.client))
 
+    def test_header_has_a_logout_icon_with_confirmation(self):
+        self.log_in()
+        response = self.client.get(reverse("shops:create"))
+        self.assertContains(response, 'aria-label="Log out"')
+        self.assertContains(response, "data-confirm-logout")
+        self.assertContains(response, "data-logout-dialog")
+        self.assertNotContains(response, 'class="app-logout"')
+
     def test_logout_by_get_is_not_allowed(self):
         self.log_in()
         self.assertEqual(self.client.get(reverse("accounts:logout")).status_code, 405)

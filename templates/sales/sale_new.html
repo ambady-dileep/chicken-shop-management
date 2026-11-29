@@ -4,7 +4,7 @@
 {% block heading %}New sale{% endblock %}
 {% block head_action %}<a class="price-tag num" href="{% url 'sales:price' %}" title="Change today's price">{% include "includes/icon.html" with name="tag" only %}₹{{ form.instance.price_per_kg|inr }} per kg</a>{% endblock %}
 {% block card %}
-<form method="post" data-sale-form novalidate>
+<form method="post" data-sale-form data-kb-fit novalidate>
   {% csrf_token %}
   {% for error in form.non_field_errors %}<div class="alert alert-danger" role="alert">{% include "includes/icon.html" with name="exclamation-circle-fill" only %}<span>{{ error }}</span></div>{% endfor %}
   {# Always the current price, even after an error. #}
