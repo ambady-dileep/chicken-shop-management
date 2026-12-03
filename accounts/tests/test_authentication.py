@@ -1,11 +1,15 @@
 import re
+from unittest import mock
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core import mail
+from django.core.cache import cache
 from django.db import IntegrityError, transaction
-from django.test import Client, TestCase
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
+
+from accounts import forms as account_forms
 
 User = get_user_model()
 PASSWORD = "Str0ng-Murgh-Pass!"
@@ -145,6 +149,9 @@ class PasswordResetTests(TestCase):
     def setUpTestData(cls):
         cls.user = User.objects.create_user("owner@example.com", PASSWORD)
 
+    def setUp(self):
+        cache.clear()  # reset email limits from other tests
+
     def request_reset(self, email="owner@example.com"):
         return self.client.post(reverse("accounts:password_reset"), {"email": email})
 
@@ -187,6 +194,67 @@ class PasswordResetTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password(PASSWORD))
+
+    def ask_from_login_page(self, email="owner@example.com"):
+        return self.client.post(
+            reverse("accounts:password_reset"), {"email": email}, HTTP_ACCEPT="application/json"
+        )
+
+    def test_login_page_has_the_reset_window(self):
+        response = self.client.get(reverse("accounts:login"))
+        self.assertContains(response, "data-reset-dialog")
+        self.assertContains(response, 'id="reset_email"')
+
+    def test_window_gets_the_same_answer_for_known_and_unknown_emails(self):
+        known = self.ask_from_login_page()
+        unknown = self.ask_from_login_page("nobody@example.com")
+        self.assertEqual(known.status_code, 200)
+        self.assertEqual(known.json(), unknown.json())
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["owner@example.com"])
+
+    def test_window_shows_an_invalid_email_error(self):
+        response = self.ask_from_login_page("not-an-email")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("email", response.json()["errors"])
+        self.assertEqual(mail.outbox, [])
+
+    def test_only_one_email_per_minute_for_an_address(self):
+        self.ask_from_login_page()
+        second = self.ask_from_login_page("OWNER@example.com")
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_too_many_requests_from_one_device_are_refused(self):
+        for number in range(10):
+            self.ask_from_login_page(f"person{number}@example.com")
+        response = self.ask_from_login_page()
+        self.assertEqual(response.status_code, 429)
+        self.assertEqual(mail.outbox, [])
+
+    def test_failed_email_can_be_retried_straight_away(self):
+        with mock.patch.object(account_forms.PasswordResetForm, "send_mail", side_effect=OSError):
+            with self.assertLogs("accounts.views", "ERROR"):
+                first = self.ask_from_login_page()
+        self.assertEqual(first.status_code, 200)
+        self.ask_from_login_page()
+        self.assertEqual(len(mail.outbox), 1)
+
+    @override_settings(BEHIND_HTTPS_PROXY=True)
+    def test_limit_counts_each_visitor_behind_the_proxy(self):
+        def ask(ip):
+            return self.client.post(
+                reverse("accounts:password_reset"),
+                {"email": "nobody@example.com"},
+                HTTP_ACCEPT="application/json",
+                REMOTE_ADDR="127.0.0.1",
+                HTTP_X_FORWARDED_FOR=f"9.9.9.9, {ip}",  # first part is typed by the visitor
+            )
+
+        for _ in range(10):
+            ask("1.1.1.1")
+        self.assertEqual(ask("1.1.1.1").status_code, 429)
+        self.assertEqual(ask("2.2.2.2").status_code, 200)
 
     def test_reset_logs_out_existing_sessions(self):
         other_device = Client()

@@ -128,14 +128,30 @@ SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 SECURE_SSL_REDIRECT = not DEBUG and not TESTING
 SECURE_HSTS_SECONDS = 0 if DEBUG else 60 * 60 * 24 * 30
-if env_bool("DJANGO_BEHIND_HTTPS_PROXY"):
+BEHIND_HTTPS_PROXY = env_bool("DJANGO_BEHIND_HTTPS_PROXY")
+if BEHIND_HTTPS_PROXY:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 X_FRAME_OPTIONS = "DENY"
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 
+# --- Cache ------------------------------------------------------------------
+# Stored in the database so every server process shares the same limits
+# (for example password reset requests). Create it once: manage.py createcachetable
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "django_cache",
+    }
+}
+
 # --- Email ------------------------------------------------------------------
+
+# Reset emails are sent after the reply, so registered and unknown emails answer
+# equally fast. Tests send them straight away so they can be checked.
+PASSWORD_RESET_EMAIL_IN_BACKGROUND = not TESTING
 
 EMAIL_HOST = os.getenv("EMAIL_HOST", "")
 EMAIL_BACKEND = "django.core.mail.backends.{}.EmailBackend".format(

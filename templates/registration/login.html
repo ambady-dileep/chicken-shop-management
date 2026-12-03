@@ -9,14 +9,36 @@
   </div>
   <div class="auth-form">
     <h1>Welcome back</h1>
-    <p class="muted">Log in to your shop</p>
     <form method="post" novalidate>
       {% include "includes/form_fields.html" %}
       <input type="hidden" name="next" value="{{ next }}">
-      <button type="submit" class="btn btn-primary w-100">Log in</button>
+      <button type="submit" class="btn btn-primary w-100 auth-submit">Log in</button>
     </form>
-    <p class="auth-forgot"><a href="{% url 'accounts:password_reset' %}">Forgot password?</a></p>
+    <p class="auth-forgot"><a href="{% url 'accounts:password_reset' %}" data-open-reset>Forgot password?</a></p>
     <p class="auth-register">New here? <a href="{% url 'accounts:register' %}">Register your shop</a></p>
   </div>
 </section>
+
+{# "Forgot password?" opens this window. Without JavaScript the link opens the normal reset page. #}
+<dialog class="reset-pop" data-reset-dialog aria-labelledby="reset-title">
+  <button type="button" class="reset-close" data-close aria-label="Close">{% include "includes/icon.html" with name="x-lg" only %}</button>
+
+  <div data-reset-step="ask">
+    <h2 id="reset-title" tabindex="-1" autofocus>Reset password</h2>
+    <p class="muted">We will email you a reset link.</p>
+    <form method="post" action="{% url 'accounts:password_reset' %}" novalidate data-reset-form data-no-lock>
+      {% csrf_token %}
+      <div class="alert alert-danger" role="alert" data-reset-error hidden>{% include "includes/icon.html" with name="exclamation-circle-fill" only %}<span></span></div>
+      {% include "includes/field.html" with field=reset_form.email %}
+      <button type="submit" class="btn btn-primary w-100" data-reset-submit>Send link</button>
+    </form>
+  </div>
+
+  <div data-reset-step="sent" hidden>
+    <span class="reset-icon">{% include "includes/icon.html" with name="envelope" only %}</span>
+    <h2 tabindex="-1" data-reset-sent-title>Check your email</h2>
+    <p class="muted">If <strong data-reset-sent-email></strong> has an account, a reset link is on its way. It works for one hour. Nothing after a minute? Check spam or try again.</p>
+    <button type="button" class="btn btn-primary w-100" data-close>Done</button>
+  </div>
+</dialog>
 {% endblock %}

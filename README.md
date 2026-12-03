@@ -30,6 +30,7 @@ python -c "from django.core.management.utils import get_random_secret_key as k; 
 
 # 4. Tables, optional site admin, and the server
 python manage.py migrate
+python manage.py createcachetable
 python manage.py createsuperuser
 python manage.py runserver
 ```

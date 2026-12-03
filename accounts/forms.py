@@ -6,7 +6,17 @@ from config.forms import BootstrapFormMixin
 from .models import DUPLICATE_EMAIL_MESSAGE, User
 
 
-class RegistrationForm(BootstrapFormMixin, auth_forms.BaseUserCreationForm):
+class NoAutofocusMixin:
+    """Django puts the cursor in the first field on its own. On phones that
+    opens the keyboard and hides the page, so people tap a field when ready."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs.pop("autofocus", None)
+
+
+class RegistrationForm(NoAutofocusMixin, BootstrapFormMixin, auth_forms.BaseUserCreationForm):
     """Only email and password are accepted, so staff flags cannot be posted."""
 
     class Meta:
@@ -21,13 +31,13 @@ class RegistrationForm(BootstrapFormMixin, auth_forms.BaseUserCreationForm):
         return email
 
 
-class LoginForm(BootstrapFormMixin, auth_forms.AuthenticationForm):
+class LoginForm(NoAutofocusMixin, BootstrapFormMixin, auth_forms.AuthenticationForm):
     pass
 
 
-class PasswordResetForm(BootstrapFormMixin, auth_forms.PasswordResetForm):
+class PasswordResetForm(NoAutofocusMixin, BootstrapFormMixin, auth_forms.PasswordResetForm):
     pass
 
 
-class SetPasswordForm(BootstrapFormMixin, auth_forms.SetPasswordForm):
+class SetPasswordForm(NoAutofocusMixin, BootstrapFormMixin, auth_forms.SetPasswordForm):
     pass
