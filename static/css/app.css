@@ -405,6 +405,12 @@ body:has(.auth) { --page-width: 28rem; }
 .auth-form h1 { font-size: 1.375rem; text-align: center; }
 .auth-form > p.muted { margin: 0.125rem 0 1.25rem; text-align: center; }
 .auth-form > h1 + form { margin-top: 1rem; }
+/* Log in / sign up: a form-level error (for example "Wrong email or password.") under the title */
+.auth-error { display: flex; align-items: center; gap: 0.25rem; width: fit-content; max-width: 100%; margin: 0.625rem auto 0; padding: 0.125rem 0.125rem 0.125rem 0.75rem; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 0.75rem; color: #92400e; font-size: 0.8125rem; font-weight: 600; text-align: left; }
+.auth-error span { flex: 1; }
+.auth-error-close { display: flex; flex: none; align-items: center; justify-content: center; width: 1.625rem; height: 1.625rem; padding: 0; background: none; border: 0; border-radius: 999px; color: inherit; font-size: 0.75rem; opacity: 0.7; }
+.auth-error-close:hover { background: #fef3c7; opacity: 1; }
+.auth-error + form { margin-top: 0.75rem; }
 .auth-forgot, .auth-register { margin: 0.875rem 0 0; font-size: 0.875rem; text-align: center; }
 .auth-register { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); }
 @media (max-height: 42rem) and (max-width: 51.99rem) {
@@ -418,6 +424,7 @@ body:has(.auth) { --page-width: 28rem; }
   .auth-tagline { display: block; margin: 1.5rem 0 0; color: var(--muted); font-weight: 500; }
   .auth-form { align-self: center; padding: 2.5rem 2.5rem; }
   .auth-form h1, .auth-form > p.muted { text-align: left; }
+  .auth-error { margin-left: 0; }
 }
 
 /* Two fields per row where they are short */
@@ -502,9 +509,9 @@ html.kb-open body.fit .auth-submit { margin-top: 0.875rem; }
   body.fit .auth-submit, body.fit .auth-forgot { position: static; }
   body.fit .auth-submit { margin-top: 1.375rem; }
 }
-body.fit .auth-form:has(.invalid-feedback, .alert) .auth-submit,
-body.fit .auth-form:has(.invalid-feedback, .alert) > .auth-forgot { position: static; }
-body.fit .auth-form:has(.invalid-feedback, .alert) .auth-submit { margin-top: 1.375rem; }
+body.fit .auth-form:has(.invalid-feedback:not(.visually-hidden):not([hidden]), .alert:not(.visually-hidden)) .auth-submit,
+body.fit .auth-form:has(.invalid-feedback:not(.visually-hidden):not([hidden]), .alert:not(.visually-hidden)) > .auth-forgot { position: static; }
+body.fit .auth-form:has(.invalid-feedback:not(.visually-hidden):not([hidden]), .alert:not(.visually-hidden)) .auth-submit { margin-top: 1.375rem; }
 /* Log in on a phone while typing (keyboard open): "Forgot password?" moves
    below the line, just above "New here?". */
 @media (max-width: 51.99rem) {
@@ -524,6 +531,33 @@ body.fit .auth-form:has(.invalid-feedback, .alert) .auth-submit { margin-top: 1.
 html:has(body.fit dialog[open]),
 body.fit:has(dialog[open]),
 body.fit:has(dialog[open]) .app-main { overflow: hidden; overscroll-behavior: none; }
+
+/* Toast: a short text message in the top-right corner that goes away by itself */
+.toast-msg {
+  position: fixed;
+  inset: var(--toast-top, 4rem) 1rem auto auto;
+  z-index: 1000;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  margin: 0;
+  padding: 0.4375rem 0.875rem;
+  overflow: visible;
+  background: #fffbeb; /* warning: soft amber */
+  border: 1px solid #fcd34d;
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgb(180 83 9 / 0.15);
+  color: #92400e;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  opacity: 0;
+  transform: translateX(0.75rem);
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+}
+.toast-msg.show { opacity: 1; transform: none; }
+.toast-msg:not([popover]):not(.show) { visibility: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }

@@ -45,7 +45,7 @@ class RegistrationTests(TestCase):
     def test_duplicate_email_is_rejected_ignoring_case(self):
         User.objects.create_user("owner@example.com", PASSWORD)
         response = self.register(email="OWNER@example.com")
-        self.assertContains(response, "An account with this email already exists.", count=1)
+        self.assertContains(response, "This email is already registered.", count=1)
         self.assertEqual(User.objects.count(), 1)
 
     def test_database_rejects_duplicate_email_ignoring_case(self):

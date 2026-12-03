@@ -104,7 +104,7 @@ LOGIN_REDIRECT_URL = "shops:dashboard"
 LOGOUT_REDIRECT_URL = "accounts:login"
 PASSWORD_RESET_TIMEOUT = 60 * 60  # 1 hour
 
-_VALIDATORS = "django.contrib.auth.password_validation"
+_VALIDATORS = "accounts.validators"  # Django's rules with short messages
 AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": f"{_VALIDATORS}.UserAttributeSimilarityValidator",

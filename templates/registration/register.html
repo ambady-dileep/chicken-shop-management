@@ -9,8 +9,9 @@
   </div>
   <div class="auth-form">
     <h1>Create your account</h1>
-    <form method="post" data-live-check novalidate>
-      {% include "includes/form_fields.html" with hide_help=True %}
+    {% include "includes/form_error.html" %}
+    <form method="post" data-validate novalidate>
+      {% include "includes/form_fields.html" with hide_help=True form_errors_shown=True %}
       <button type="submit" class="btn btn-primary w-100 auth-submit">Create account</button>
     </form>
     <p class="auth-register">Already registered? <a href="{% url 'accounts:login' %}">Log in</a></p>

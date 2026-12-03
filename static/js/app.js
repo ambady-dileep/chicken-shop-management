@@ -1,5 +1,56 @@
 "use strict";
 
+// A short text message in the top-right corner (just under the header) that goes
+// away by itself. It is a popover so it also shows above open popups.
+const toast = (() => {
+  const box = document.createElement("div");
+  box.className = "toast-msg";
+  box.setAttribute("role", "alert");
+  const canPop = "showPopover" in HTMLElement.prototype;
+  if (canPop) box.setAttribute("popover", "manual");
+  let hideTimer;
+  let removeTimer;
+  // Just under the header, or at the top of what is visible if the page has scrolled.
+  const place = () => {
+    const header = document.querySelector(".app-header")?.getBoundingClientRect().bottom || 0;
+    const visibleTop = window.visualViewport?.offsetTop || 0;
+    box.style.setProperty("--toast-top", `${Math.round(Math.max(header, visibleTop) + 8)}px`);
+  };
+  return (message) => {
+    if (!message) return;
+    if (!box.isConnected) document.body.append(box);
+    clearTimeout(hideTimer);
+    clearTimeout(removeTimer);
+    box.textContent = message;
+    if (canPop) {
+      if (box.matches(":popover-open")) box.hidePopover();
+      box.showPopover(); // shown last, so it sits above everything
+    }
+    place();
+    box.classList.remove("show");
+    void box.offsetWidth; // restart the fade-in
+    box.classList.add("show");
+    hideTimer = setTimeout(() => {
+      box.classList.remove("show");
+      removeTimer = setTimeout(() => canPop && box.hidePopover(), 250);
+    }, 3500);
+  };
+})();
+
+// Close button on the error under the log in / sign up title.
+document.addEventListener("click", (event) => {
+  event.target.closest("[data-dismiss-error]")?.closest(".auth-error")?.remove();
+});
+
+// Account forms: a form-level error (for example "Wrong email or password.")
+// shows as a toast. Errors about one field stay under that field.
+// The text stays in the page for screen readers.
+document.querySelectorAll("form[data-toast-errors]").forEach((form) => {
+  const notes = form.querySelectorAll(".alert-danger");
+  notes.forEach((note) => note.classList.add("visually-hidden"));
+  if (notes.length) toast(notes[0].textContent.trim());
+});
+
 // Add an eye button inside every password field to show or hide it.
 // The icon sprite's address is taken from an icon already on the page.
 const sprite = (document.querySelector("svg.icon use")?.getAttribute("href") || "").split("#")[0];
@@ -33,59 +84,110 @@ document.querySelectorAll('input[type="password"]').forEach((input) => {
   group.append(input, button);
 });
 
-// New passwords are checked while typing, one short message under the field.
-// The server still checks everything again (including common passwords).
-document.querySelectorAll("form[data-live-check]").forEach((form) => {
-  const email = form.querySelector('[name="email"]');
-  const password = form.querySelector('[name="password1"], [name="new_password1"]');
-  const confirm = form.querySelector('[name="password2"], [name="new_password2"]');
+// Field checks on the account forms (log in, sign up, reset password).
+// Each problem shows under its own field; the server checks everything again
+// (including common passwords).
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  const show = (input, message) => {
-    const box = input.closest(".mb-3");
-    box.querySelectorAll(".invalid-feedback:not([data-live])").forEach((old) => old.remove());
-    let note = box.querySelector("[data-live]");
-    if (!note) {
-      note = document.createElement("div");
-      note.className = "invalid-feedback d-block";
-      note.dataset.live = "";
-      note.setAttribute("aria-live", "polite");
-      box.append(note);
-    }
-    note.textContent = message;
-    note.hidden = !message;
-    input.setAttribute("aria-invalid", String(Boolean(message)));
-  };
+// Show (or clear, with "") one short message under a field.
+const setFieldError = (input, message) => {
+  const box = input.closest(".mb-3") || input.parentElement;
+  box.querySelectorAll(".invalid-feedback:not([data-live])").forEach((old) => old.remove());
+  let note = box.querySelector("[data-live]");
+  if (!note) {
+    note = document.createElement("div");
+    note.className = "invalid-feedback";
+    note.id = `${input.id}_error`;
+    note.dataset.live = "";
+    note.setAttribute("aria-live", "polite");
+    box.append(note);
+  }
+  note.textContent = message;
+  note.hidden = !message;
+  note.classList.toggle("d-block", Boolean(message));
+  if (message) {
+    input.setAttribute("aria-invalid", "true");
+    input.setAttribute("aria-describedby", note.id);
+  } else {
+    input.removeAttribute("aria-invalid");
+    if (input.getAttribute("aria-describedby") === note.id) input.removeAttribute("aria-describedby");
+  }
+};
 
-  const passwordProblem = (value) => {
-    const name = (email?.value.split("@")[0] || "").toLowerCase();
-    if (!value) return "";
-    if (value.length < 10) return `Use at least 10 characters (${value.length}/10).`;
-    if (/^\d+$/.test(value)) return "Don't use only numbers.";
-    if (name.length >= 4 && value.toLowerCase().includes(name)) return "Don't use your email in the password.";
-    return "";
-  };
-  const confirmProblem = (finished) => {
-    const value = confirm.value;
-    if (!value || value === password.value) return "";
-    // Say nothing while what is typed so far still matches.
-    return !finished && password.value.startsWith(value) ? "" : "Passwords don't match.";
-  };
-  const emailProblem = () =>
-    !email.value || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()) ? "" : "Enter a valid email address.";
+document.querySelectorAll("form[data-validate]").forEach((form) => {
+  const field = (...names) => names.map((name) => form.elements[name]).find(Boolean);
+  const email = field("email", "username"); // the login form calls the email "username"
+  const loginPassword = field("password");
+  const password = field("password1", "new_password1");
+  const confirm = field("password2", "new_password2");
 
-  password.addEventListener("input", () => {
-    show(password, passwordProblem(password.value));
-    if (confirm.value) show(confirm, confirmProblem(false));
-  });
-  confirm.addEventListener("input", () => show(confirm, confirmProblem(false)));
-  confirm.addEventListener("blur", () => confirm.value && show(confirm, confirmProblem(true)));
+  // Each rule returns a message, or "" when the field is fine.
+  // "final" is false while typing, so half-typed values are not judged too early.
+  const rules = new Map();
   if (email) {
-    // Only judge the email once they move on; after that, update as they fix it.
-    email.addEventListener("blur", () => email.value && show(email, emailProblem()));
-    email.addEventListener("input", () => {
-      if (email.getAttribute("aria-invalid") === "true") show(email, emailProblem());
+    rules.set(email, () => {
+      const value = email.value.trim();
+      if (!value) return "Enter your email.";
+      return EMAIL_PATTERN.test(value) ? "" : "Enter a valid email.";
     });
   }
+  if (loginPassword) rules.set(loginPassword, () => (loginPassword.value ? "" : "Enter your password."));
+  if (password) {
+    rules.set(password, () => {
+      const value = password.value;
+      const name = (email?.value.split("@")[0] || "").toLowerCase();
+      if (!value) return "Enter a password.";
+      if (value.length < 10) return `Use at least 10 characters (${value.length}/10).`;
+      if (/^\d+$/.test(value)) return "Don't use only numbers.";
+      if (name.length >= 4 && value.toLowerCase().includes(name)) return "Too similar to your email.";
+      return "";
+    });
+  }
+  if (confirm) {
+    rules.set(confirm, (final = true) => {
+      const value = confirm.value;
+      if (!value) return "Enter the password again.";
+      if (!password || value === password.value) return "";
+      // Say nothing while what is typed so far still matches.
+      return !final && password.value.startsWith(value) ? "" : "Passwords don't match.";
+    });
+  }
+
+  const check = (input, final = true) => {
+    const message = rules.get(input)(final);
+    setFieldError(input, message);
+    return !message;
+  };
+  const marked = (input) => input.getAttribute("aria-invalid") === "true";
+
+  rules.forEach((_, input) => {
+    // Judge a field once they move on (an empty field is only judged on submit).
+    input.addEventListener("blur", () => input.value && check(input));
+    input.addEventListener("input", () => {
+      if (input === password && input.value) {
+        check(password); // live count while choosing a new password
+        if (confirm?.value) check(confirm, false);
+      } else if (input === confirm && input.value) {
+        check(confirm, false);
+      } else if (marked(input)) {
+        check(input, false); // clear the message as soon as it is fixed
+      }
+    });
+  });
+
+  // On submit: check every field; stop and go to the first problem.
+  // Runs before other submit handlers (capture), so nothing else reacts to a bad form.
+  form.addEventListener("submit", (event) => {
+    let first = null;
+    rules.forEach((_, input) => {
+      if (!check(input) && !first) first = input;
+    });
+    if (first) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      first.focus();
+    }
+  }, true);
 });
 
 // Screen-sized pages scroll only while the phone keyboard covers part of them,
@@ -131,7 +233,8 @@ document.querySelectorAll("[data-flash]").forEach((flash) => {
 // Stop double submits. Re-enable when the page is restored with the Back button.
 // Forms sent without leaving the page (data-no-lock) manage their own button.
 document.querySelectorAll('form[method="post"]:not([data-no-lock])').forEach((form) => {
-  form.addEventListener("submit", () => {
+  form.addEventListener("submit", (event) => {
+    if (event.defaultPrevented) return;
     form.querySelectorAll('button[type="submit"]').forEach((button) => {
       button.disabled = true;
     });
@@ -152,7 +255,6 @@ if (resetDialog) {
   const form = resetDialog.querySelector("[data-reset-form]");
   const email = form.elements.email;
   const submit = form.querySelector("[data-reset-submit]");
-  const alertBox = form.querySelector("[data-reset-error]");
   const steps = resetDialog.querySelectorAll("[data-reset-step]");
   const sentEmail = resetDialog.querySelector("[data-reset-sent-email]");
   const sentTitle = resetDialog.querySelector("[data-reset-sent-title]");
@@ -161,28 +263,14 @@ if (resetDialog) {
 
   const showStep = (name) => steps.forEach((step) => { step.hidden = step.dataset.resetStep !== name; });
 
-  const clearErrors = () => {
-    alertBox.hidden = true;
-    email.removeAttribute("aria-invalid");
-    email.removeAttribute("aria-describedby");
-    form.querySelectorAll(".invalid-feedback").forEach((note) => note.remove());
-  };
+  const clearErrors = () => setFieldError(email, "");
 
   const fieldError = (message) => {
-    const note = document.createElement("div");
-    note.className = "invalid-feedback d-block";
-    note.id = `${email.id}_error`;
-    note.textContent = message;
-    email.after(note);
-    email.setAttribute("aria-invalid", "true");
-    email.setAttribute("aria-describedby", note.id);
+    setFieldError(email, message);
     email.focus();
   };
 
-  const formError = (message) => {
-    alertBox.querySelector("span").textContent = message;
-    alertBox.hidden = false;
-  };
+  const formError = (message) => toast(message);
 
   document.querySelectorAll("[data-open-reset]").forEach((link) => {
     link.addEventListener("click", (event) => {
@@ -202,12 +290,7 @@ if (resetDialog) {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (sending) return;
-    clearErrors();
-    const value = email.value.trim();
-    if (!value) {
-      fieldError("Enter your email address.");
-      return;
-    }
+    const value = email.value.trim(); // already checked by the field checks above
 
     sending = true;
     submit.disabled = true;
@@ -227,10 +310,10 @@ if (resetDialog) {
       } else if (data.errors && data.errors.email) {
         fieldError(data.errors.email[0]);
       } else {
-        formError(data.error || "Something went wrong. Please try again.");
+        formError(data.error || "Something went wrong. Try again.");
       }
     } catch {
-      formError("Could not connect. Check your internet and try again.");
+      formError("No connection. Try again.");
     } finally {
       sending = false;
       submit.disabled = false;

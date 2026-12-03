@@ -53,7 +53,7 @@ class LoginView(auth_views.LoginView):
 RESET_EMAIL_GAP = 60  # seconds
 RESET_ATTEMPTS_PER_IP = 10
 RESET_ATTEMPT_WINDOW = 15 * 60  # seconds
-TOO_MANY_RESETS = "Too many reset requests. Please wait a few minutes and try again."
+TOO_MANY_RESETS = "Too many tries. Wait a few minutes."
 
 
 def client_ip(request):
